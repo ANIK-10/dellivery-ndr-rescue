@@ -17,7 +17,11 @@ def _minutes(a: str | None, b: str | None) -> float | None:
 
 def compute(db: DB, source: str | None = None) -> dict:
     where, args = ("WHERE source=?", (source,)) if source else ("", ())
-    rows = db.q(f"SELECT id,brand,reason,status,outcome,contacted_at,attempted_at,resolved_at,last_customer_at,reminded_at,takeover FROM conversations {where}", *args)
+    rows, llm_rows, write_rows, poll_rows = db.batch(          # one round trip to the database
+        (f"SELECT id,brand,reason,status,outcome,contacted_at,attempted_at,resolved_at,last_customer_at,reminded_at,takeover FROM conversations {where}", *args),
+        ("SELECT conv,cost_inr FROM llm_calls",),
+        ("SELECT status, COUNT(*) n FROM outbox GROUP BY status",),
+        ("SELECT v FROM kv WHERE k='last_poll'",))
     contacted = [r for r in rows if r["contacted_at"]]
     n = len(contacted)
     rescued = [r for r in contacted if r["outcome"] in RESCUED]
@@ -26,7 +30,7 @@ def compute(db: DB, source: str | None = None) -> dict:
     ttr = [m for r in contacted if r["status"] == "resolved" and (m := _minutes(r["contacted_at"], r["resolved_at"])) is not None]
     ttc = [m for r in contacted if (m := _minutes(r["attempted_at"], r["contacted_at"])) is not None]
     ids = {r["id"] for r in rows}
-    llm = [c for c in db.q("SELECT conv,cost_inr FROM llm_calls") if c["conv"] in ids]
+    llm = [c for c in llm_rows if c["conv"] in ids]
     llm_cost = sum(c["cost_inr"] or 0 for c in llm)
     paid_messages = n + sum(1 for r in contacted if r["reminded_at"])
     cost = llm_cost + paid_messages * settings.wa_template_inr
@@ -44,8 +48,9 @@ def compute(db: DB, source: str | None = None) -> dict:
     for r in contacted:
         k = r["outcome"] or ("needs_desk" if r["status"] == "ops" else "in_progress")
         outcomes[k] = outcomes.get(k, 0) + 1
-    writes = {r["status"]: r["n"] for r in db.q("SELECT status, COUNT(*) n FROM outbox GROUP BY status")}
+    writes = {r["status"]: r["n"] for r in write_rows}
     return {
+        "last_poll": poll_rows[0]["v"] if poll_rows else "",
         "contacted": n, "replied": sum(1 for r in contacted if r["last_customer_at"]), "replied_pct": pct(sum(1 for r in contacted if r["last_customer_at"]), n),
         "resolved": len(resolved), "resolved_pct": pct(len(resolved), n), "rescued": len(rescued), "rescued_pct": pct(len(rescued), n),
         "needs_desk": sum(1 for r in contacted if r["status"] == "ops"), "opted_out": sum(1 for r in contacted if r["status"] == "opted_out"),

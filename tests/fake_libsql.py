@@ -37,7 +37,8 @@ def _encode(v) -> dict:
 class FakeLibsql(httpx.MockTransport):
     def __init__(self):
         self.db = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
-        self.calls = 0
+        self.calls = 0      # statements run
+        self.trips = 0      # HTTP round trips
         super().__init__(self.handle)
 
     def handle(self, request: httpx.Request) -> httpx.Response:
@@ -45,6 +46,7 @@ class FakeLibsql(httpx.MockTransport):
             return httpx.Response(401, json={"error": "Unauthorized"})
         if request.url.path != "/v2/pipeline":
             return httpx.Response(404)
+        self.trips += 1
         results = []
         for req in json.loads(request.content)["requests"]:
             if req["type"] == "close":

@@ -639,13 +639,16 @@ async def ops_list(status: str = "", reason: str = "", brand: str = "", lang: st
         args += [f"%{like}%"] * 2
     w = " AND ".join(where)
     db = app.state.db
-    rows = db.q(f"""SELECT id,awb,name,phone_masked,brand,reason,city,lang,status,outcome,takeover,needs_ops,source,contacted_at,updated_at,reminded_at,
+    live = source in ("", "live")
+    rows, total, brands, queued = db.batch(        # one round trip to the database
+        (f"""SELECT id,awb,name,phone_masked,brand,reason,city,lang,status,outcome,takeover,needs_ops,source,contacted_at,updated_at,reminded_at,
         (SELECT text FROM messages WHERE conv=conversations.id ORDER BY id DESC LIMIT 1) last_text,
         (SELECT sender FROM messages WHERE conv=conversations.id ORDER BY id DESC LIMIT 1) last_sender
-        FROM conversations WHERE {w} ORDER BY (status='ops') DESC, updated_at DESC LIMIT ? OFFSET ?""", *args, max(1, min(limit, 200)), max(offset, 0))
-    return {"total": db.one(f"SELECT COUNT(*) n FROM conversations WHERE {w}", *args)["n"], "rows": rows,
-            "brands": [r["brand"] for r in db.q("SELECT DISTINCT brand FROM conversations ORDER BY brand")],
-            "queued": db.one("SELECT COUNT(*) n FROM ndr_queue WHERE state='new'")["n"] if source in ("", "live") else 0}
+        FROM conversations WHERE {w} ORDER BY (status='ops') DESC, updated_at DESC LIMIT ? OFFSET ?""", *args, max(1, min(limit, 200)), max(offset, 0)),
+        (f"SELECT COUNT(*) n FROM conversations WHERE {w}", *args),
+        ("SELECT DISTINCT brand FROM conversations ORDER BY brand",),
+        ("SELECT COUNT(*) n FROM ndr_queue WHERE state='new'",))
+    return {"total": total[0]["n"], "rows": rows, "brands": [r["brand"] for r in brands], "queued": queued[0]["n"] if live else 0}
 
 
 def ops_conv(cid: str) -> dict:
@@ -657,12 +660,21 @@ def ops_conv(cid: str) -> dict:
 
 @app.get("/api/ops/conversations/{cid}", dependencies=ops)
 async def ops_detail(cid: str):
-    c, db, now = ops_conv(cid), app.state.db, now_ist()
+    db, now = app.state.db, now_ist()
+    conv, history, msgs, timeline, writes = db.batch(       # one round trip to the database
+        ("SELECT * FROM conversations WHERE id=?", cid),
+        ("""SELECT h.id,h.created_at,h.status,h.outcome,h.source FROM conversations h JOIN conversations c ON c.id=?
+            WHERE h.tenant=c.tenant AND h.awb=c.awb AND h.id<>c.id ORDER BY h.created_at DESC LIMIT 10""", cid),
+        ("SELECT id,at,sender,text FROM messages WHERE conv=? AND id>? ORDER BY id", cid, 0),
+        ("SELECT at,kind,detail FROM events WHERE conv=? ORDER BY id", cid),
+        ("SELECT action,status,attempts,error,created_at,done_at,idem_key FROM outbox WHERE conv=? ORDER BY created_at", cid))
+    if not conv:
+        raise HTTPException(404)
+    c = db._hydrate(conv[0])
     c["booked"] = c.pop("state").get("done") or {}
-    history = db.q("SELECT id,created_at,status,outcome,source FROM conversations WHERE tenant=? AND awb=? AND id<>? ORDER BY created_at DESC LIMIT 10",
-                   c.pop("tenant"), c["awb"], cid)
-    return {"conversation": c, "messages": [{**m, "lang": message_lang(m["text"])} for m in db.messages(cid)], "timeline": db.events(cid), "history": history,
-            "writes": db.q("SELECT action,status,attempts,error,created_at,done_at,idem_key FROM outbox WHERE conv=? ORDER BY created_at", cid),
+    c.pop("tenant")
+    return {"conversation": c, "messages": [{**m, "lang": message_lang(m["text"])} for m in msgs], "timeline": timeline, "history": history,
+            "writes": writes,
             "slots": [{"date": d.isoformat(), "label": d.strftime("%a %d %b"), "slots": slots_for(d, now)} for d in allowed_days(now)]}
 
 
@@ -810,7 +822,7 @@ async def request_call(cid: str, user: dict = Depends(ops_only)):
 async def ops_metrics(source: str = ""):
     m = metrics.compute(app.state.db, source or None)
     m["tms"] = {k: sum(c.stats[k] for c in app.state.tms_for.clients.values()) for k in ("requests", "retries", "rate_limited", "server_errors", "network_errors", "replays")}
-    m["flags"] = {"demo": settings.demo_mode, "llm": app.state.agent.llm.enabled, "poller": bool(app.state.tenant and settings.poll_enabled), "last_poll": app.state.db.get("last_poll") or None,
+    m["flags"] = {"demo": settings.demo_mode, "llm": app.state.agent.llm.enabled, "poller": bool(app.state.tenant and settings.poll_enabled), "last_poll": m.pop("last_poll") or None,
                   "quiet": quiet.status(now_ist()), "translate": app.state.translator.engine}
     return m
 

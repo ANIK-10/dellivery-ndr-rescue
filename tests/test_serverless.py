@@ -163,3 +163,30 @@ def test_the_code_runs_on_python_312():
     root = Path(main.__file__).resolve().parent.parent
     for f in (root / "app").glob("*.py"):
         ast.parse(f.read_text(encoding="utf-8"), filename=str(f), feature_version=(3, 12))
+
+
+def test_the_desk_reads_take_one_trip_to_the_hosted_database(monkeypatch):
+    """Each trip to a hosted database is a network round trip; the screens the desk refreshes every few
+    seconds must each cost one, plus one for the sign-in check."""
+    from fastapi.testclient import TestClient
+    with TestClient(app) as c:
+        db = remote_db()
+        monkeypatch.setattr(app.state, "db", db)
+        monkeypatch.setattr(app.state.agent, "db", db, raising=False)
+        login(c)
+        cid = db.create_conversation(tenant="t1", awb="AWB-TRIPS", name="Trip Test", phone_masked="xx", brand="B", reason="CUSTOMER_NOT_REACHABLE",
+                                     city="Pune", lang="en", status="waiting", source="live")["id"]
+        fake = db.backend.http._transport
+        for path in ("/api/ops/conversations", "/api/ops/metrics?source=live", f"/api/ops/conversations/{cid}"):
+            before = fake.trips
+            assert c.get(path).status_code == 200, path
+            assert fake.trips - before <= 2, (path, fake.trips - before)
+        assert c.get(f"/api/ops/conversations/{cid}").json()["conversation"]["awb"] == "AWB-TRIPS"
+        assert c.get("/api/ops/conversations/conv_missing").status_code == 404
+
+
+def test_hosted_database_queries_do_not_wait_for_each_other():
+    db = remote_db()
+    assert db._io is not db.lock                  # the local file keeps its lock; the hosted client does not need it
+    local = dbmod.DB(":memory:")
+    assert local._io is local.lock

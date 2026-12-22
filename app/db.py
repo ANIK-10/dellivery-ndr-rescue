@@ -1,6 +1,7 @@
 """The store. Locally a SQLite file (one process owns it; WAL keeps console reads from blocking writes). On a
 serverless host, where there is no lasting disk, the same SQL goes to a hosted libSQL database (Turso) over HTTPS."""
 import base64
+import contextlib
 import json
 import sqlite3
 import threading
@@ -56,6 +57,9 @@ class _SQLite:
         cur = self.c.execute(sql, args)
         return [dict(r) for r in cur.fetchall()], cur.rowcount
 
+    def run_many(self, stmts: list[tuple[str, tuple]]) -> list[tuple[list[dict], int]]:
+        return [self.run(sql, args) for sql, args in stmts]
+
 
 class _Remote:
     """libSQL over HTTPS (the Hrana pipeline API that Turso serves). Every call is one round trip and
@@ -93,8 +97,12 @@ class _Remote:
         return None if t == "null" else v.get("value")
 
     def run(self, sql: str, args: tuple) -> tuple[list[dict], int]:
-        body = {"requests": [{"type": "execute", "stmt": {"sql": sql, "args": [self._arg(a) for a in args]}}, {"type": "close"}]}
-        reading = sql.lstrip()[:6].upper() in ("SELECT", "PRAGMA")
+        return self.run_many([(sql, args)])[0]
+
+    def run_many(self, stmts: list[tuple[str, tuple]]) -> list[tuple[list[dict], int]]:
+        """Several statements in one round trip, run in order. Raises on the first one that fails."""
+        body = {"requests": [{"type": "execute", "stmt": {"sql": sql, "args": [self._arg(a) for a in args]}} for sql, args in stmts] + [{"type": "close"}]}
+        reading = all(sql.lstrip()[:6].upper() in ("SELECT", "PRAGMA") for sql, _ in stmts)
         for attempt in (1, 2):
             try:
                 r = self.http.post(self.url, json=body)
@@ -105,15 +113,16 @@ class _Remote:
         if r.status_code in (401, 403):
             raise sqlite3.OperationalError("the database refused the auth token (check TURSO_AUTH_TOKEN)")
         r.raise_for_status()
-        first = r.json()["results"][0]
-        if first.get("type") == "error":
-            err = first.get("error") or {}
-            msg, code = err.get("message", "database error"), err.get("code") or ""
-            raise (sqlite3.IntegrityError if "CONSTRAINT" in code.upper() or "constraint failed" in msg else sqlite3.OperationalError)(msg)
-        res = first["response"]["result"]
-        names = [c.get("name") for c in res.get("cols", [])]
-        rows = [{n: self._val(v) for n, v in zip(names, row)} for row in res.get("rows", [])]
-        return rows, int(res.get("affected_row_count") or 0)
+        out = []
+        for res in r.json()["results"][:len(stmts)]:
+            if res.get("type") == "error":
+                err = res.get("error") or {}
+                msg, code = err.get("message", "database error"), err.get("code") or ""
+                raise (sqlite3.IntegrityError if "CONSTRAINT" in code.upper() or "constraint failed" in msg else sqlite3.OperationalError)(msg)
+            res = res["response"]["result"]
+            names = [c.get("name") for c in res.get("cols", [])]
+            out.append(([{n: self._val(v) for n, v in zip(names, row)} for row in res.get("rows", [])], int(res.get("affected_row_count") or 0)))
+        return out
 
 
 # Tests set this to make each hosted database an in-process fake.
@@ -125,24 +134,31 @@ class DB:
         self.remote = bool(remote_url)
         transport = REMOTE_TRANSPORT_FACTORY() if REMOTE_TRANSPORT_FACTORY else None
         self.backend = _Remote(remote_url, remote_token, transport) if self.remote else _SQLite(path)
-        self.lock = threading.RLock()
-        for stmt in filter(str.strip, SCHEMA.split(";")):
-            self.x(stmt)
-        have = {r["name"] for r in self.q("PRAGMA table_info(users)")}
+        self.lock = threading.RLock()            # for read-check-write steps in the app; see also _io
+        # The local file is one shared connection, so every statement takes the lock. The hosted client is safe
+        # to use from several requests at once, and making them queue behind each other's network trips is slow.
+        self._io = contextlib.nullcontext() if self.remote else self.lock
+        stmts = [(stmt,) for stmt in filter(str.strip, SCHEMA.split(";"))] + [("PRAGMA table_info(users)",)]
+        have = {r["name"] for r in self.batch(*stmts)[-1]}           # the whole schema in one round trip
         for col, kind in (("prev_login", "TEXT"), ("pw_changed_at", "TEXT"), ("sess", "INTEGER NOT NULL DEFAULT 0")):
             if col not in have:                   # databases made before these columns existed
                 self.x(f"ALTER TABLE users ADD COLUMN {col} {kind}")
 
     def q(self, sql: str, *args) -> list[dict]:
-        with self.lock:
+        with self._io:
             return self.backend.run(sql, args)[0]
+
+    def batch(self, *stmts: tuple) -> list[list[dict]]:
+        """Run several (sql, *args) statements in one round trip to the database; returns each one's rows."""
+        with self._io:
+            return [rows for rows, _ in self.backend.run_many([(st[0], tuple(st[1:])) for st in stmts])]
 
     def one(self, sql: str, *args) -> dict | None:
         rows = self.q(sql, *args)
         return rows[0] if rows else None
 
     def x(self, sql: str, *args) -> int:
-        with self.lock:
+        with self._io:
             return self.backend.run(sql, args)[1]
 
     # --- conversations -------------------------------------------------
