@@ -12,4 +12,6 @@ jobs:
     if: ${{ vars.DESK_URL != '' }}
     timeout-minutes: 6
     steps:
-      - run: curl -fsS -m 300 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.DESK_URL }}/api/cron/tick"
+      - name: Run one round
+        run: |
+          curl -fsS -m 300 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.DESK_URL }}/api/cron/tick"
