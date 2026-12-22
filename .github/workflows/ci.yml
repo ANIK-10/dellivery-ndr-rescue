@@ -10,6 +10,7 @@ jobs:
       matrix:
         run:
           - python -m pytest -q
+          - TEST_DB=remote python -m pytest -q        # every test against the hosted-database path (Vercel)
           - python -m evals.run_eval
           - python -m evals.run_eval --faults 0
     steps:

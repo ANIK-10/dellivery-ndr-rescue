@@ -1,5 +1,6 @@
 """Background jobs: NDR polling, first contact, one reminder, hand-off, and finishing unanswered TMS writes."""
 import asyncio
+import time
 import json
 import logging
 from datetime import datetime, timedelta
@@ -55,9 +56,12 @@ class Worker:
         try:
             first = await tms.ndr_page(1)
             pages = max(1, -(-first["total"] // 50))
-            todo = {pages, *(((self.sweep_page + i - 1) % pages) + 1 for i in range(3))} - {1}
+            sweep = int(self.db.get("sweep_page", "1") or 1) if settings.serverless else self.sweep_page
+            todo = {pages, *(((sweep + i - 1) % pages) + 1 for i in range(3))} - {1}
             bodies = [first] + [await tms.ndr_page(p) for p in sorted(todo)]
-            self.sweep_page = (self.sweep_page + 2) % pages + 1
+            self.sweep_page = (sweep + 2) % pages + 1
+            if settings.serverless:            # the next tick may run in another process
+                self.db.set("sweep_page", self.sweep_page)
         except (TMSUnavailable, TMSError) as e:
             log.warning("poll skipped: %s", e)
             return
@@ -78,6 +82,31 @@ class Worker:
                 log.warning("first contact postponed: %s", e)
                 return
             self.db.x("UPDATE ndr_queue SET state='started' WHERE tenant=? AND awb=?", row["tenant"], row["awb"])
+
+    # --- one round, for hosts without an always-on process --------------------
+    def lease(self, seconds: float) -> bool:
+        """Only one round at a time, across every process: the first to move the lease forward wins."""
+        now = time.time()
+        if self.db.x("UPDATE kv SET v=? WHERE k='tick_lease' AND CAST(v AS REAL)<?", str(now + seconds), now):
+            return True
+        return bool(self.db.x("INSERT INTO kv VALUES('tick_lease', ?) ON CONFLICT(k) DO NOTHING", str(now + seconds)))
+
+    async def round(self) -> dict:
+        """What the loops do, once: timers and pending TMS writes, then a poll when one is due."""
+        if not self.lease(55):
+            return {"ran": False, "why": "another round is running"}
+        done = {"ran": True, "polled": False}
+        try:
+            await self.tick()
+            last = self.db.get("last_poll")
+            due = not last or (now_utc() - datetime.fromisoformat(last)).total_seconds() >= settings.poll_interval_s
+            if self.tenant and settings.poll_enabled and due:
+                await self.poll()
+                done["polled"] = True
+            self.db.set("last_tick", iso())
+        finally:
+            self.db.x("UPDATE kv SET v='0' WHERE k='tick_lease'")
+        return done
 
     # --- timers ------------------------------------------------------------
     async def tick(self) -> None:

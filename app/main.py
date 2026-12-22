@@ -55,35 +55,49 @@ class Registry:
         return self.clients[tenant]
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+async def _register_webhook() -> None:
+    s = app.state
+    try:
+        await s.tms_for(s.tenant).request("POST", "/v1/webhooks", json={"url": f"{settings.public_url}/webhooks/tms"},
+                                          idem_key=f"webhook-{hashlib.sha256(settings.public_url.encode()).hexdigest()[:16]}", background=True)
+        s.db.set("webhook_url", settings.public_url)
+    except (TMSError, TMSUnavailable) as e:
+        log.warning("webhook not registered (polling still covers it): %s", e)
+
+
+def _start() -> None:
     s = app.state
     quiet.window()          # a malformed QUIET_HOURS stops the start here, not at 21:00
-    s.db = DB(settings.db_path)
+    s.db = DB(settings.db_path, settings.db_url, settings.db_token)
     s.tms_for = Registry(s.db)
     s.tenant = s.tms_for.add(settings.tms_api_key) if settings.tms_api_key else None
     s.agent = Agent(s.db, Outbox(s.db), LLM(s.db), s.tms_for)
     s.worker = Worker(s.db, s.agent, s.tms_for, s.tenant)
     s.translator = Translator(s.db, s.agent.llm.client)
     s.jobs = set()
-    s.worker.start()
-    if s.tenant and settings.public_url and settings.poll_enabled:
-        async def register():
-            try:
-                await s.tms_for(s.tenant).request("POST", "/v1/webhooks", json={"url": f"{settings.public_url}/webhooks/tms"},
-                                                  idem_key=f"webhook-{hashlib.sha256(settings.public_url.encode()).hexdigest()[:16]}", background=True)
-            except (TMSError, TMSUnavailable) as e:
-                log.warning("webhook not registered (polling still covers it): %s", e)
-        _spawn(app, register())
+    if settings.serverless:
+        # No process stays alive between requests: the tick endpoint does the worker's rounds and registers the webhook.
+        log.info("serverless mode: storage=%s, background work runs in /api/cron/tick", "hosted libSQL" if s.db.remote else f"{settings.db_path} (temporary)")
+        if not s.db.remote:
+            log.warning("no hosted database (TURSO_DATABASE_URL): data is kept in %s and is lost whenever the host restarts", settings.db_path)
+    else:
+        s.worker.start()
+        if s.tenant and settings.public_url and settings.poll_enabled:
+            _spawn(app, _register_webhook())
     if settings.open_signup:
         log.warning("OPEN_SIGNUP is on: anyone who can open the desk can create an account and read customer chats")
     elif not settings.ops_password:
         log.warning("OPS_PASSWORD (the team access code) is not set: accounts can only be created on this computer")
     log.info("password reset emails: %s", mailer.describe() if mailer.ready() else "off (SMTP_HOST is not set), links go to this log")
     log.info("started: eval_hooks=%s poller=%s llm=%s quiet_hours=%s", settings.eval_hooks, bool(s.tenant and settings.poll_enabled), s.agent.llm.enabled, settings.quiet_hours or "off")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _start()
     yield
-    await s.worker.stop()
-    for c in s.tms_for.clients.values():
+    await app.state.worker.stop()
+    for c in app.state.tms_for.clients.values():
         await c.close()
 
 
@@ -95,6 +109,28 @@ def _spawn(app: FastAPI, coro) -> None:
     task = asyncio.create_task(coro)
     app.state.jobs.add(task)
     task.add_done_callback(app.state.jobs.discard)
+
+
+async def _later(coro) -> None:
+    """Work that may finish after the reply. A serverless host can freeze the process once the reply is sent,
+    so there it finishes first."""
+    if settings.serverless:
+        await coro
+    else:
+        _spawn(app, coro)
+
+
+_start_lock = asyncio.Lock()
+
+
+@app.middleware("http")
+async def started(request: Request, call_next):
+    """Some serverless hosts never send the startup event; then the first request starts the app."""
+    if not hasattr(app.state, "db"):
+        async with _start_lock:
+            if not hasattr(app.state, "db"):
+                _start()
+    return await call_next(request)
 
 
 # People who open a broken link get a page, not JSON. The API, webhooks and health check keep JSON errors.
@@ -139,10 +175,31 @@ async def headers(request: Request, call_next):
     return r
 
 
+# ---------------------------------------------------------------- background rounds
+async def _round() -> dict:
+    s = app.state
+    if not settings.serverless:
+        return {"ran": False, "why": "the always-on worker does this"}
+    if s.tenant and settings.public_url and settings.poll_enabled and s.db.get("webhook_url") != settings.public_url:
+        await _register_webhook()
+    return await s.worker.round()
+
+
+@app.api_route("/api/cron/tick", methods=["GET", "POST"])
+async def cron_tick(request: Request):
+    """For schedulers (Vercel Cron, the GitHub Action). They send Authorization: Bearer <CRON_SECRET>."""
+    sent = request.headers.get("authorization", "")
+    if not settings.cron_secret or not hmac.compare_digest(sent.encode(), f"Bearer {settings.cron_secret}".encode()):
+        raise HTTPException(401, "Not allowed")
+    return await _round()
+
+
 @app.get("/healthz")
 async def healthz():
-    return {"ok": True, "eval_hooks": settings.eval_hooks, "llm": app.state.agent.llm.enabled, "last_poll": app.state.db.get("last_poll") or None,
-            "quiet_hours": quiet.status(now_ist())}
+    db = app.state.db
+    return {"ok": True, "eval_hooks": settings.eval_hooks, "llm": app.state.agent.llm.enabled, "last_poll": db.get("last_poll") or None,
+            "quiet_hours": quiet.status(now_ist()), "storage": "hosted" if db.remote else ("temporary" if settings.serverless else "file"),
+            "last_tick": db.get("last_tick") or None}
 
 
 # ---------------------------------------------------------------- evaluation hooks
@@ -250,7 +307,7 @@ async def tms_webhook(request: Request):
                 await app.state.worker.contact(5)
             except (TMSError, TMSUnavailable) as e:
                 log.warning("webhook intake failed, polling will pick it up: %s", e)
-        _spawn(app, intake())
+        await _later(intake())
     return {"ok": True}
 
 
@@ -424,8 +481,13 @@ async def forgot(body: Forgot, request: Request):
             db.x("DELETE FROM password_resets WHERE user_id=? OR expires_at<?", user["id"], now)   # only the newest link works
             db.x("INSERT INTO password_resets(token, user_id, expires_at) VALUES(?,?,?)", _reset_key(token), user["id"], now + RESET_MINUTES * 60)
         base = _link_base(request)
-        asyncio.get_running_loop().run_in_executor(None, _send_reset, user, f"{base or str(request.base_url).rstrip('/')}/ops#reset={token}",
-                                                   emailed)
+        link = f"{base or str(request.base_url).rstrip('/')}/ops#reset={token}"
+        if settings.serverless:
+            await asyncio.to_thread(_send_reset, user, link, emailed)
+        else:
+            asyncio.get_running_loop().run_in_executor(None, _send_reset, user, link, emailed)
+    elif settings.serverless and emailed:
+        await asyncio.sleep(random.uniform(0.8, 1.6))      # about as long as sending would take, so timing does not tell
     # The same answer whether or not the email has an account.
     return {"minutes": RESET_MINUTES, "emailed": emailed}
 
@@ -532,6 +594,12 @@ async def logout_everywhere(response: Response, user: dict = Depends(ops_only)):
     response.delete_cookie("ops")
     log.info("desk user %s signed out everywhere", user["id"])
     return {"ok": True}
+
+
+@app.post("/api/ops/tick")
+async def desk_tick(user: dict = Depends(ops_only)):
+    """The open desk page calls this every minute, so reminders and retries keep moving while the team works."""
+    return await _round()
 
 
 @app.post("/api/ops/logout")
@@ -784,7 +852,8 @@ async def demo_simulate(count: int = 10):
     if not pack.exists():
         raise HTTPException(503, "Simulate needs evals/sample_conversations.jsonl, which is not on this server. Use New demo NDR instead.")
     lines = pack.read_text(encoding="utf-8").splitlines()
-    picks = random.sample([json.loads(line) for line in lines], min(max(count, 1), 20))
+    # On a serverless host the customers play before the reply, so fewer of them fit in one request.
+    picks = random.sample([json.loads(line) for line in lines], min(max(count, 1), 4 if settings.serverless else 20))
 
     async def run():
         for p in picks:
@@ -794,5 +863,5 @@ async def demo_simulate(count: int = 10):
                     await app.state.agent.receive(conv["id"], turn)
             except (TMSError, TMSUnavailable) as e:
                 log.warning("simulated customer skipped: %s", e)
-    _spawn(app, run())
+    await _later(run())
     return {"started": len(picks)}

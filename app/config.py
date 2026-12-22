@@ -22,7 +22,14 @@ class Settings:
         # Background work (polling, sweeps) may only use part of the budget, so customers never wait for it.
         self.tms_background_per_min = int(os.getenv("TMS_BACKGROUND_PER_MIN", "12"))
         self.tms_deadline_s = float(os.getenv("TMS_DEADLINE_S", "50"))
-        self.db_path = os.getenv("DB_PATH", str(ROOT / "data" / "ndr.db"))
+        # Serverless hosts (Vercel) have no lasting disk and no always-on process: data goes to a hosted libSQL
+        # database (Turso) and background work runs in /api/cron/tick instead of in a loop.
+        self.serverless = _flag("SERVERLESS") or os.getenv("VERCEL") == "1"
+        self.db_url = os.getenv("TURSO_DATABASE_URL") or os.getenv("LIBSQL_URL") or ""
+        self.db_token = os.getenv("TURSO_AUTH_TOKEN") or os.getenv("LIBSQL_AUTH_TOKEN") or ""
+        self.db_path = os.getenv("DB_PATH") or ("/tmp/ndr.db" if self.serverless else str(ROOT / "data" / "ndr.db"))
+        # Proves a scheduler (Vercel Cron, the GitHub Action) may run the background tick.
+        self.cron_secret = os.getenv("CRON_SECRET", "")
         self.eval_hooks = _flag("ENABLE_EVAL_HOOKS")
         self.demo_mode = _flag("DEMO_MODE")
         self.ops_password = os.getenv("OPS_PASSWORD", "")
@@ -35,7 +42,8 @@ class Settings:
         self.smtp_user = os.getenv("SMTP_USER", "")
         self.smtp_password = os.getenv("SMTP_PASSWORD", "")
         self.mail_from = os.getenv("MAIL_FROM", "") or self.smtp_user
-        self.public_url = (os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").rstrip("/")
+        vercel = os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "")
+        self.public_url = (os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL") or (f"https://{vercel}" if vercel else "")).rstrip("/")
         self.poll_enabled = _flag("ENABLE_POLLER")
         self.poll_interval_s = int(os.getenv("POLL_INTERVAL_S", "60"))
         # Cap on NEW outbound conversations per poll, so a backlog does not become a blast.

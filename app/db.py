@@ -1,9 +1,13 @@
-"""SQLite store. One process owns the file; WAL keeps console reads from blocking writes."""
+"""The store. Locally a SQLite file (one process owns it; WAL keeps console reads from blocking writes). On a
+serverless host, where there is no lasting disk, the same SQL goes to a hosted libSQL database (Turso) over HTTPS."""
+import base64
 import json
 import sqlite3
 import threading
 import uuid
 from pathlib import Path
+
+import httpx
 
 from .config import now_utc
 
@@ -39,24 +43,99 @@ def iso() -> str:
     return now_utc().isoformat(timespec="milliseconds")
 
 
-class DB:
+class _SQLite:
     def __init__(self, path: str):
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.c = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.c.row_factory = sqlite3.Row
-        self.lock = threading.RLock()
         self.c.execute("PRAGMA journal_mode=WAL")
         self.c.execute("PRAGMA synchronous=FULL")
-        self.c.executescript(SCHEMA)
+
+    def run(self, sql: str, args: tuple) -> tuple[list[dict], int]:
+        cur = self.c.execute(sql, args)
+        return [dict(r) for r in cur.fetchall()], cur.rowcount
+
+
+class _Remote:
+    """libSQL over HTTPS (the Hrana pipeline API that Turso serves). Every call is one round trip and
+    autocommits, exactly like the local file with isolation_level=None."""
+
+    def __init__(self, url: str, token: str, transport: httpx.BaseTransport | None = None):
+        base = url.strip().rstrip("/")
+        for scheme in ("libsql://", "wss://", "ws://"):
+            if base.startswith(scheme):
+                base = "https://" + base[len(scheme):]
+        self.url = base + "/v2/pipeline"
+        self.http = httpx.Client(headers={"Authorization": f"Bearer {token}"} if token else {}, timeout=15, transport=transport)
+
+    @staticmethod
+    def _arg(v) -> dict:
+        if v is None:
+            return {"type": "null"}
+        if isinstance(v, bool) or isinstance(v, int):
+            return {"type": "integer", "value": str(int(v))}
+        if isinstance(v, float):
+            return {"type": "float", "value": v}
+        if isinstance(v, bytes):
+            return {"type": "blob", "base64": base64.b64encode(v).decode()}
+        return {"type": "text", "value": str(v)}
+
+    @staticmethod
+    def _val(v: dict):
+        t = v.get("type")
+        if t == "integer":
+            return int(v["value"])
+        if t == "float":
+            return float(v["value"])
+        if t == "blob":
+            return base64.b64decode(v.get("base64", ""))
+        return None if t == "null" else v.get("value")
+
+    def run(self, sql: str, args: tuple) -> tuple[list[dict], int]:
+        body = {"requests": [{"type": "execute", "stmt": {"sql": sql, "args": [self._arg(a) for a in args]}}, {"type": "close"}]}
+        reading = sql.lstrip()[:6].upper() in ("SELECT", "PRAGMA")
+        for attempt in (1, 2):
+            try:
+                r = self.http.post(self.url, json=body)
+                break
+            except httpx.TransportError:
+                if attempt == 2 or not reading:       # a write that may have landed is never sent twice
+                    raise
+        if r.status_code in (401, 403):
+            raise sqlite3.OperationalError("the database refused the auth token (check TURSO_AUTH_TOKEN)")
+        r.raise_for_status()
+        first = r.json()["results"][0]
+        if first.get("type") == "error":
+            err = first.get("error") or {}
+            msg, code = err.get("message", "database error"), err.get("code") or ""
+            raise (sqlite3.IntegrityError if "CONSTRAINT" in code.upper() or "constraint failed" in msg else sqlite3.OperationalError)(msg)
+        res = first["response"]["result"]
+        names = [c.get("name") for c in res.get("cols", [])]
+        rows = [{n: self._val(v) for n, v in zip(names, row)} for row in res.get("rows", [])]
+        return rows, int(res.get("affected_row_count") or 0)
+
+
+# Tests set this to make each hosted database an in-process fake.
+REMOTE_TRANSPORT_FACTORY = None
+
+
+class DB:
+    def __init__(self, path: str, remote_url: str = "", remote_token: str = ""):
+        self.remote = bool(remote_url)
+        transport = REMOTE_TRANSPORT_FACTORY() if REMOTE_TRANSPORT_FACTORY else None
+        self.backend = _Remote(remote_url, remote_token, transport) if self.remote else _SQLite(path)
+        self.lock = threading.RLock()
+        for stmt in filter(str.strip, SCHEMA.split(";")):
+            self.x(stmt)
         have = {r["name"] for r in self.q("PRAGMA table_info(users)")}
         for col, kind in (("prev_login", "TEXT"), ("pw_changed_at", "TEXT"), ("sess", "INTEGER NOT NULL DEFAULT 0")):
             if col not in have:                   # databases made before these columns existed
-                self.c.execute(f"ALTER TABLE users ADD COLUMN {col} {kind}")
+                self.x(f"ALTER TABLE users ADD COLUMN {col} {kind}")
 
     def q(self, sql: str, *args) -> list[dict]:
         with self.lock:
-            return [dict(r) for r in self.c.execute(sql, args).fetchall()]
+            return self.backend.run(sql, args)[0]
 
     def one(self, sql: str, *args) -> dict | None:
         rows = self.q(sql, *args)
@@ -64,7 +143,7 @@ class DB:
 
     def x(self, sql: str, *args) -> int:
         with self.lock:
-            return self.c.execute(sql, args).rowcount
+            return self.backend.run(sql, args)[1]
 
     # --- conversations -------------------------------------------------
     def create_conversation(self, **f) -> dict:

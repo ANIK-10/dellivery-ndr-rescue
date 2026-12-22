@@ -128,7 +128,7 @@ def reading(text: str, at: str) -> str | None:
 class Translator:
     def __init__(self, db: DB, client=None):
         self.db, self.client = db, client
-        db.c.execute("CREATE TABLE IF NOT EXISTS translations(msg INTEGER, target TEXT, text TEXT NOT NULL, source TEXT, at TEXT, PRIMARY KEY(msg, target))")
+        db.x("CREATE TABLE IF NOT EXISTS translations(msg INTEGER, target TEXT, text TEXT NOT NULL, source TEXT, at TEXT, PRIMARY KEY(msg, target))")
 
     @property
     def engine(self) -> str:

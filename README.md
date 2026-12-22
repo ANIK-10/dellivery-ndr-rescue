@@ -21,7 +21,15 @@ uvicorn app.main:app --env-file .env --port 8000
 | `/call/{token}` | Voice call in the browser (Chrome, microphone needed) |
 | `/healthz` | Health, and the time of the last TMS poll |
 
-**Deploy:** `render.yaml` and the `Dockerfile` set up one always-on instance with a disk. Do not use a serverless host or a second worker: the rate limiter, the locks and the SQLite file live in one process. Set `TMS_API_KEY` and `OPS_PASSWORD` in the host's settings.
+**Deploy, always-on server:** `render.yaml` and the `Dockerfile` set up one always-on instance with a disk. Set `TMS_API_KEY` and `OPS_PASSWORD` in the host's settings.
+
+**Deploy, Vercel:** `vercel.json` and `api/index.py` run the app as a Vercel function.
+1. Import the GitHub repository in Vercel. It finds `vercel.json` by itself.
+2. In the project, open **Storage**, add a **Turso** database and connect it. That sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Without it the data lives in `/tmp` and is lost whenever Vercel starts a new instance, which `/healthz` shows as `"storage": "temporary"`.
+3. Set `TMS_API_KEY`, `OPS_PASSWORD`, `SESSION_SECRET` and `CRON_SECRET` (both long random strings), plus `ENABLE_POLLER=1` and `DEMO_MODE=1` if wanted. Redeploy.
+4. A function only runs while it answers a request, so the background work (polling the TMS, reminders, handing silent chats to the desk, retrying TMS writes) runs in rounds at `/api/cron/tick`. Three things call it: the open desk page every minute, Vercel's cron once a day (the most the free plan allows), and `.github/workflows/tick.yml` every 10 minutes. For the last, add the repository variable `DESK_URL` (the site's address) and the secret `CRON_SECRET` in GitHub.
+
+On Vercel the login throttle, the TMS call budget and the conversation locks are kept per instance, not shared, so under load more than one instance can each use the full TMS budget.
 
 ## Test hooks
 On only when `ENABLE_EVAL_HOOKS=1`.
@@ -67,7 +75,7 @@ TMS poll + webhook hint ─> queue ─> agent ─> customer chat / voice
 - **Brand rules** are in `config/brands.json`: tone, languages, allowed actions. Removing an action sends that request to the desk.
 
 ## Test results
-`python -m pytest -q` runs 324 tests. `python -m evals.run_eval` replays conversations through the real agent against a copy of the TMS that fails 15% of calls and loses the response to 15% of writes, then checks what the TMS holds.
+`python -m pytest -q` runs 338 tests; `TEST_DB=remote python -m pytest -q` runs them all again against the hosted-database code path, using a stand-in for Turso. `python -m evals.run_eval` replays conversations through the real agent against a copy of the TMS that fails 15% of calls and loses the response to 15% of writes, then checks what the TMS holds.
 
 | Set | First run | Now |
 |---|---|---|
@@ -106,6 +114,9 @@ Useful for Karan. None of this is in the API docs.
 | `ANTHROPIC_API_KEY`, `LLM_MODEL`, `LLM_DISABLED` | off, `claude-opus-5-6`, off | Optional AI step. This model needs 30-day data retention at Anthropic, so Legal should agree first |
 | `WA_TEMPLATE_INR`, `USD_INR`, `LLM_USD_PER_MTOK_IN`, `LLM_USD_PER_MTOK_OUT` | 0.15, 90, 4, 20 | Cost assumptions |
 | `DB_PATH`, `PUBLIC_URL`, `TMS_DEADLINE_S` | `data/ndr.db`, none, 50 | Storage, webhook address, longest wait for the TMS |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | none | Hosted libSQL database (Turso) instead of the SQLite file. Needed on Vercel |
+| `CRON_SECRET` | none | Lets the scheduler run a background round at `/api/cron/tick`. Without it that address always refuses |
+| `SERVERLESS` | off, on when `VERCEL=1` | No background loop: work runs in rounds and inside each request |
 
 ## Known limits
 - The chat is a web page, not WhatsApp, and the voice call is not a phone call.
@@ -113,4 +124,4 @@ Useful for Karan. None of this is in the API docs.
 - Quiet hours default to 21:00–09:00 IST. The exact window is Dellivery's decision. NDRs that fail late in the evening are first contacted at 09:00, which lowers "contacted within 30 min".
 - The AI step has been tested only with a stand-in, not with a real key.
 - With the test hooks on, the TMS keys sent to them are stored in the database so unfinished writes can complete. Use sandbox keys only.
-- The console has one shared password. A rollout needs named users.
+- Anyone with the team access code can create a desk account; there are no roles yet, so every account can do everything.

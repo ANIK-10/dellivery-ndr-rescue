@@ -1,0 +1,16 @@
+.venv
+.env
+data
+docs
+tests
+scripts
+.github
+Dockerfile
+render.yaml
+requirements-dev.txt
+pytest.ini
+*.db
+*.db-*
+**/__pycache__
+evals/*
+!evals/sample_conversations.jsonl

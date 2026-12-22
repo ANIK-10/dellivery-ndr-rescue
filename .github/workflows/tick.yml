@@ -1,0 +1,15 @@
+# Runs the desk's background round on the deployed site every 10 minutes: polls the TMS for new NDRs, sends due
+# reminders, hands silent chats to the desk and retries unanswered TMS writes. Vercel's free plan only allows a
+# daily cron, so this fills the gap. Needs the repository variable DESK_URL and the secret CRON_SECRET.
+name: background round
+on:
+  schedule: [{ cron: "*/10 * * * *" }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    if: ${{ vars.DESK_URL != '' }}
+    timeout-minutes: 6
+    steps:
+      - run: curl -fsS -m 300 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.DESK_URL }}/api/cron/tick"
