@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dellivery call</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%230B1B19%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2222.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22Segoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%3ED%3C/text%3E%3C/svg%3E">
+<script>(()=>{const set=()=>{let t='auto';try{t=localStorage.getItem('theme')||'auto'}catch{}document.documentElement.dataset.theme=['light','dark'].includes(t)?t:'auto'};set();addEventListener('storage',e=>{if(e.key==='theme')set()})})()</script>
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-var.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;src:url(/fonts/poppins-latin-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--page:#F7F7F9;--card:#FFFFFF;--line:#E8E8EC;--line2:#DCDDE2;--ink:#0B1B19;--text:#1C2024;--dim:#60646C;--faint:#6B6F76;
+ --primary:#0B1B19;--primaryh:#22302E;--onprimary:#FFFFFF;--soft:rgba(11,27,25,.05);--softh:rgba(11,27,25,.09);--blue:#0D74CE;--bluebg:#EDF6FF;--bad:#CE2C31;--badbg:#FFF0F0;--ok:#18794E;--okbg:#E9F6EE;--canvas:#FBFBFC;--ring:rgba(13,116,206,.22);
+ --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.04);--float:0 4px 16px -4px rgba(16,24,40,.10),0 1px 3px rgba(16,24,40,.05);
+ --wash:radial-gradient(70% 60% at 0% 0%,rgba(186,198,240,.6),transparent 70%),radial-gradient(60% 50% at 100% 10%,rgba(214,226,244,.7),transparent 70%),radial-gradient(70% 50% at 100% 100%,rgba(196,232,210,.55),transparent 70%);
+ --ease:cubic-bezier(.22,1,.36,1);--sans:Inter,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Segoe UI",system-ui,-apple-system,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--page:#0E1011;--card:#16181A;--line:#26292C;--line2:#33373B;--ink:#EDEEF0;--text:#E2E4E7;--dim:#A0A4AB;--faint:#8F939B;--primary:#EDEEF0;--primaryh:#FFFFFF;--onprimary:#0E1011;
+ --soft:rgba(255,255,255,.06);--softh:rgba(255,255,255,.1);--blue:#70B8FF;--bluebg:#0D2847;--bad:#FF9592;--badbg:#3B1219;--ok:#2FB57A;--okbg:#0F2E22;--canvas:#121415;--ring:rgba(112,184,255,.28);--sh:0 1px 2px rgba(0,0,0,.4);--float:0 4px 16px -4px rgba(0,0,0,.5);
+ --wash:radial-gradient(70% 60% at 0% 0%,rgba(90,105,170,.2),transparent 70%),radial-gradient(70% 50% at 100% 100%,rgba(60,140,100,.16),transparent 70%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0E1011;--card:#16181A;--line:#26292C;--line2:#33373B;--ink:#EDEEF0;--text:#E2E4E7;--dim:#A0A4AB;--faint:#8F939B;--primary:#EDEEF0;--primaryh:#FFFFFF;--onprimary:#0E1011;
+ --soft:rgba(255,255,255,.06);--softh:rgba(255,255,255,.1);--blue:#70B8FF;--bluebg:#0D2847;--bad:#FF9592;--badbg:#3B1219;--ok:#2FB57A;--okbg:#0F2E22;--canvas:#121415;--ring:rgba(112,184,255,.28);--sh:0 1px 2px rgba(0,0,0,.4);--float:0 4px 16px -4px rgba(0,0,0,.5);
+ --wash:radial-gradient(70% 60% at 0% 0%,rgba(90,105,170,.2),transparent 70%),radial-gradient(70% 50% at 100% 100%,rgba(60,140,100,.16),transparent 70%)}}
+*{box-sizing:border-box}
+body{margin:0;font:15.5px/1.55 var(--sans);background:var(--wash),var(--page);background-attachment:fixed;color:var(--text);-webkit-font-smoothing:antialiased}
+main{max-width:440px;height:100dvh;margin:auto;display:flex;flex-direction:column;align-items:center;padding:28px 20px 24px;text-align:center;animation:rise 280ms var(--ease)}
+@media(min-width:640px) and (min-height:700px){main{height:calc(100dvh - 48px);margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--float)}}
+[hidden]{display:none!important}
+.eb{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.02em;text-transform:uppercase}
+.eb svg{color:var(--ok)}
+
+/* who is calling */
+.who{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:28px}
+.caller{position:relative;display:grid;place-items:center;width:96px;height:96px;margin-bottom:14px;border-radius:50%;background:var(--primary);color:var(--onprimary);font:500 38px/1 Poppins,var(--sans);box-shadow:var(--float)}
+.caller::before,.caller::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);opacity:0}
+main[data-state=ringing] .caller::before,main[data-state=ringing] .caller::after{animation:ring 2.2s var(--ease) infinite}main[data-state=ringing] .caller::after{animation-delay:1.1s}
+main[data-state=live].talking .caller::before{border-color:var(--primary);animation:talk 1.4s ease-in-out infinite}
+h1{margin:0;font:500 26px/1.2 Poppins,var(--sans);letter-spacing:-.03em;color:var(--ink)}
+#sub{margin:0;color:var(--dim);font-size:14px}
+#clock{margin:6px 0 0;font-size:14px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;min-height:1.5em}
+main[data-state=ringing] #clock{color:var(--ok)}main[data-state=ended] #clock{color:var(--dim)}
+
+/* what is happening now */
+#status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:6px 14px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:13.5px;font-weight:500;min-height:32px}
+#status:empty,#status[data-k=""]{visibility:hidden}
+#status[data-k=bad]{background:var(--badbg);color:var(--bad)}#status[data-k=done]{background:var(--soft);color:var(--dim)}
+.viz{display:none;align-items:center;gap:2px;height:14px}.viz i{width:3px;height:100%;border-radius:2px;background:currentColor;transform-origin:center}
+#status[data-k=speaking] .viz,#status[data-k=listening] .viz,#status[data-k=wait] .viz{display:inline-flex}
+#status[data-k=speaking] .viz i{animation:bar .9s ease-in-out infinite}#status[data-k=speaking] .viz i:nth-child(2){animation-delay:.15s}#status[data-k=speaking] .viz i:nth-child(3){animation-delay:.3s}#status[data-k=speaking] .viz i:nth-child(4){animation-delay:.45s}
+#status[data-k=listening]{background:var(--okbg);color:var(--ok)}#status[data-k=listening] .viz i{animation:bar 1.4s ease-in-out infinite;height:40%}#status[data-k=listening] .viz i:nth-child(even){animation-delay:.35s}
+#status[data-k=wait] .viz i{width:5px;height:5px;border-radius:50%;animation:dot 1.2s infinite}#status[data-k=wait] .viz i:nth-child(2){animation-delay:.15s}#status[data-k=wait] .viz i:nth-child(3){animation-delay:.3s}#status[data-k=wait] .viz i:nth-child(4){display:none}
+
+/* what was said */
+#cap{flex:1;min-height:0;width:100%;margin-top:18px;padding:16px 2px 4px;-webkit-mask-image:linear-gradient(transparent,#000 20px);mask-image:linear-gradient(transparent,#000 20px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;text-align:left}
+#cap:empty::before{content:attr(data-empty);margin:auto;max-width:300px;text-align:center;color:var(--faint);font-size:14px;line-height:1.6}
+.c{max-width:88%;padding:9px 13px;border-radius:16px;border-top-left-radius:6px;background:var(--canvas);border:1px solid var(--line);color:var(--ink);font-size:15px;line-height:1.5;overflow-wrap:anywhere;animation:rise 220ms var(--ease) both}
+.c.you{align-self:flex-end;background:var(--primary);color:var(--onprimary);border-color:transparent;border-top-left-radius:16px;border-top-right-radius:6px}
+.c b{display:block;font-size:11.5px;font-weight:600;opacity:.7;margin-bottom:1px}
+.c.now{box-shadow:0 0 0 2px var(--ring)}
+
+/* typing instead of speaking */
+form{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:5px 5px 5px 16px;background:var(--card);border:1px solid var(--line2);border-radius:999px;box-shadow:var(--sh)}form:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--ring)}
+input{flex:1;min-width:0;font:inherit;padding:8px 0;border:0;background:transparent;color:var(--text)}input::placeholder{color:var(--faint)}input:focus-visible{outline:0}
+form button{display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:var(--primary);color:var(--onprimary);cursor:pointer}
+
+/* call buttons */
+.ctl{display:flex;justify-content:center;align-items:flex-start;gap:36px;width:100%;margin-top:20px}
+.cb{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--dim)}
+.round{display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:50%;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2),var(--sh);transition:transform 150ms var(--ease),background-color 150ms var(--ease),filter 150ms var(--ease)}
+.round:hover:not(:disabled){filter:brightness(1.06)}.round:active:not(:disabled){transform:scale(.94)}.round:disabled{opacity:.4;cursor:not-allowed}
+.round.ok{background:#1F9D61;color:#fff;box-shadow:0 8px 20px -8px #1F9D61}.round.bad{background:#E5484D;color:#fff;box-shadow:0 8px 20px -8px #E5484D}
+.round.on{background:var(--primary);color:var(--onprimary);box-shadow:none}
+main[data-state=ringing] #ans{animation:nudge 1.6s ease-in-out infinite}
+.ctl>*{display:none}main[data-state=ringing] .ring,main[data-state=live] .live,main[data-state=ended] .done{display:flex}
+#back{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:var(--primary);color:var(--onprimary);font-weight:600;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.6);opacity:0}}@keyframes talk{0%,100%{transform:scale(1);opacity:.25}50%{transform:scale(1.12);opacity:.5}}
+@keyframes bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}@keyframes dot{0%,60%,100%{opacity:.35}30%{opacity:1}}@keyframes nudge{0%,70%,100%{transform:none}80%{transform:rotate(-10deg)}90%{transform:rotate(10deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@media(max-height:640px){.who{margin-top:8px}.caller{width:72px;height:72px;font-size:28px;margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
+<body><main data-state="ringing">
+<p class="eb"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.2 2.2 3.4 2.5c-.6.1-1 .7-.9 1.3.8 5 4.7 8.9 9.7 9.7.6.1 1.2-.3 1.3-.9l.3-1.8a.9.9 0 0 0-.6-1l-2.1-.8a.9.9 0 0 0-1 .3l-.7.9a7 7 0 0 1-3-3l.9-.7a.9.9 0 0 0 .3-1l-.8-2.1a.9.9 0 0 0-1-.6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="eb">Voice call</span></p>
+<section class="who"><div class="caller" aria-hidden="true">D</div><h1>Dellivery</h1><p id="sub"></p><p id="clock" role="timer"></p></section>
+<div id="status" role="status" data-k=""><span class="viz" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="st"></span></div>
+<div id="cap" aria-live="polite"></div>
+<form id="f" hidden><input id="t" autocomplete="off" maxlength="2000"><button><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M8 3L3.5 7.5M8 3l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" id="sendl">Send</span></button></form>
+<div class="ctl">
+ <div class="cb ring"><button id="dec" class="round bad"><svg width="26" height="26" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="transform:rotate(135deg)"><path d="M5.2 2.2 3.4 2.5c-.6.1-1 .7-.9 1.3.8 5 4.7 8.9 9.7 9.7.6.1 1.2-.3 1.3-.9l.3-1.8a.9.9 0 0 0-.6-1l-2.1-.8a.9.9 0 0 0-1 .3l-.7.9a7 7 0 0 1-3-3l.9-.7a.9.9 0 0 0 .3-1l-.8-2.1a.9.9 0 0 0-1-.6Z" fill="currentColor"/></svg></button><span id="decl">Decline</span></div>
+ <div class="cb ring"><button id="ans" class="round ok"><svg width="26" height="26" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.2 2.2 3.4 2.5c-.6.1-1 .7-.9 1.3.8 5 4.7 8.9 9.7 9.7.6.1 1.2-.3 1.3-.9l.3-1.8a.9.9 0 0 0-.6-1l-2.1-.8a.9.9 0 0 0-1 .3l-.7.9a7 7 0 0 1-3-3l.9-.7a.9.9 0 0 0 .3-1l-.8-2.1a.9.9 0 0 0-1-.6Z" fill="currentColor"/></svg></button><span id="ansl">Accept</span></div>
+ <div class="cb live"><button id="kb" class="round" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.75" y="3.75" width="12.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 6.5h.01M7 6.5h.01M9.5 6.5h.01M12 6.5h.01M5.5 9.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><span id="kbl">Type</span></div>
+ <div class="cb live"><button id="talk" class="round"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.75" y="1.75" width="4.5" height="8" rx="2.25" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button><span id="talkl">Speak</span></div>
+ <div class="cb live"><button id="end" class="round bad"><svg width="26" height="26" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="transform:rotate(135deg)"><path d="M5.2 2.2 3.4 2.5c-.6.1-1 .7-.9 1.3.8 5 4.7 8.9 9.7 9.7.6.1 1.2-.3 1.3-.9l.3-1.8a.9.9 0 0 0-.6-1l-2.1-.8a.9.9 0 0 0-1 .3l-.7.9a7 7 0 0 1-3-3l.9-.7a.9.9 0 0 0 .3-1l-.8-2.1a.9.9 0 0 0-1-.6Z" fill="currentColor"/></svg></button><span id="endl">End</span></div>
+ <div class="cb done"><a id="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="backl">Back to chat</span></a></div>
+</div></main>
+<script>
+const $=i=>document.getElementById(i),main=document.querySelector('main'),token=location.pathname.split('/').pop(),LANG={en:'en-IN',hi:'hi-IN',hinglish:'hi-IN',ta:'ta-IN'},SR=window.SpeechRecognition||window.webkitSpeechRecognition;let lang='en',brand='',live=false,rec,t0=0,tick;
+// Words on this screen, in the customer's language.
+const W={en:{eb:'Voice call',sub:'{b} delivery',incoming:'Incoming call…',accept:'Accept',decline:'Decline',speak:'Speak',type:'Type',end:'End',speaking:'Speaking',listening:'Listening…',wait:'One moment…',noheard:'I did not hear you. Tap Speak, or type.',nomic:'This browser cannot listen. Please type your answer.',conn:'Connection problem. Tap Speak to try again.',ended:'Call ended',declined:'Call declined',thanks:'Thank you. The call has ended.',handed:'A person from our support team has your message and will reply in your chat.',back:'Back to chat',you:'You',hint:'Answer to hear about your {b} order. You can speak or type your reply.',ph:'Type your answer',send:'Send'},
+ hi:{eb:'वॉइस कॉल',sub:'{b} डिलीवरी',incoming:'कॉल आ रही है…',accept:'उठाएँ',decline:'काटें',speak:'बोलें',type:'लिखें',end:'कॉल खत्म',speaking:'बोल रहे हैं',listening:'सुन रहे हैं…',wait:'एक पल…',noheard:'आवाज़ नहीं आई। बोलें दबाएँ या लिखें।',nomic:'यह ब्राउज़र सुन नहीं सकता। कृपया जवाब लिखें।',conn:'कनेक्शन में दिक्कत। दोबारा बोलें दबाएँ।',ended:'कॉल खत्म हुई',declined:'कॉल काट दी गई',thanks:'धन्यवाद। कॉल खत्म हुई।',handed:'हमारी सपोर्ट टीम के व्यक्ति को आपका संदेश मिल गया है, वे चैट में जवाब देंगे।',back:'चैट पर वापस',you:'आप',hint:'अपने {b} ऑर्डर के बारे में सुनने के लिए कॉल उठाएँ। आप बोलकर या लिखकर जवाब दे सकते हैं।',ph:'अपना जवाब लिखें',send:'भेजें'},
+ hinglish:{eb:'Voice call',sub:'{b} delivery',incoming:'Call aa rahi hai…',accept:'Uthayein',decline:'Kaatein',speak:'Bolein',type:'Likhein',end:'Call khatam',speaking:'Bol rahe hain',listening:'Sun rahe hain…',wait:'Ek pal…',noheard:'Awaaz nahi aayi. Bolein dabayein ya likhein.',nomic:'Yeh browser sun nahi sakta. Kripya jawab likhein.',conn:'Connection mein dikkat. Dobara Bolein dabayein.',ended:'Call khatam hui',declined:'Call kaat di gayi',thanks:'Dhanyavaad. Call khatam hui.',handed:'Hamari support team ke vyakti ko aapka message mil gaya hai, woh chat mein jawab denge.',back:'Chat par wapas',you:'Aap',hint:'Apne {b} order ke baare mein sunne ke liye call uthayein. Aap bolkar ya likhkar jawab de sakte hain.',ph:'Apna jawab likhein',send:'Bhejein'},
+ ta:{eb:'குரல் அழைப்பு',sub:'{b} டெலிவரி',incoming:'அழைப்பு வருகிறது…',accept:'ஏற்கவும்',decline:'நிராகரி',speak:'பேசவும்',type:'எழுதவும்',end:'முடி',speaking:'பேசுகிறது',listening:'கேட்கிறது…',wait:'ஒரு நிமிடம்…',noheard:'கேட்கவில்லை. பேசவும் என்பதைத் தட்டவும் அல்லது எழுதவும்.',nomic:'இந்த உலாவி கேட்க முடியாது. பதிலை எழுதவும்.',conn:'இணைப்பில் சிக்கல். மீண்டும் பேசவும் என்பதைத் தட்டவும்.',ended:'அழைப்பு முடிந்தது',declined:'அழைப்பு நிராகரிக்கப்பட்டது',thanks:'நன்றி. அழைப்பு முடிந்தது.',handed:'எங்கள் உதவிக் குழுவினருக்கு உங்கள் செய்தி கிடைத்தது. அவர்கள் சாட்டில் பதில் அளிப்பார்கள்.',back:'சாட்டுக்குத் திரும்பு',you:'நீங்கள்',hint:'உங்கள் {b} ஆர்டர் பற்றிக் கேட்க அழைப்பை ஏற்கவும். பேசியோ எழுதியோ பதில் அளிக்கலாம்.',ph:'உங்கள் பதிலை எழுதவும்',send:'அனுப்பு'}};
+const w=()=>W[lang]||W.en,fill=s=>s.replace('{b}',brand);
+function words(){const L=w();document.documentElement.lang=({hinglish:'hi-Latn'})[lang]||lang;$('eb').textContent=L.eb;$('sub').textContent=fill(L.sub);for(const[k,v]of[['ansl','accept'],['decl','decline'],['kbl','type'],['talkl','speak'],['endl','end'],['backl','back'],['sendl','send']])$(k).textContent=L[v];
+ for(const[b,v]of[['ans','accept'],['dec','decline'],['kb','type'],['talk','speak'],['end','end']])$(b).setAttribute('aria-label',L[v]);$('t').placeholder=L.ph;$('t').setAttribute('aria-label',L.ph);$('cap').dataset.empty=fill(L.hint);if(main.dataset.state==='ringing')$('clock').textContent=L.incoming}
+const status=(k,text)=>{$('status').dataset.k=k;$('st').textContent=text||'';main.classList.toggle('talking',k==='speaking')};
+const mmss=()=>{const s=Math.floor((Date.now()-t0)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function caption(text,you){const cap=$('cap');cap.querySelector('.now')?.classList.remove('now');const c=document.createElement('div');c.className='c'+(you?' you':' now');if(you){const b=document.createElement('b');b.textContent=w().you;c.append(b)}c.append(text);cap.append(c);cap.scrollTop=cap.scrollHeight}
+const spoken=s=>s.replace(/https?:\S+/g,'').replace(/₹/g,' rupees ').replace(/STOP/g,'stop');
+function say(text){return new Promise(done=>{caption(text);status('speaking',w().speaking);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken(text));u.lang=LANG[lang];const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')===u.lang);if(v)u.voice=v;
+ const fin=()=>{clearTimeout(k);done()};const k=setTimeout(fin,30000);u.onend=u.onerror=fin;speechSynthesis.speak(u)})}
+function listen(){if(!live)return;$('talk').disabled=!SR;if(!SR){status('bad',w().nomic);keyboard(true);return}
+ rec=new SR();rec.lang=LANG[lang];rec.onstart=()=>{status('listening',w().listening);$('talk').classList.add('on')};rec.onend=()=>$('talk').classList.remove('on');rec.onresult=e=>send(e.results[0][0].transcript);rec.onerror=()=>{if(live)status('bad',w().noheard)};try{rec.start()}catch{}}
+async function send(text){if(!live||!text.trim())return;caption(text.trim(),true);status('wait',w().wait);try{const r=await fetch('/api/chat/'+token,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});if(!r.ok)throw 0;const j=await r.json();lang=j.lang;words();
+ if(!j.messages.length){let out=false;try{out=(await (await fetch('/api/chat/'+token)).json()).opted_out}catch{}return hang(out?w().thanks:w().handed)}for(const m of j.messages)await say(m.text);listen()}catch{status('bad',w().conn)}}
+function hang(note,declined){live=false;speechSynthesis.cancel();try{rec&&rec.abort()}catch{}clearInterval(tick);main.dataset.state='ended';main.classList.remove('talking');$('f').hidden=true;
+ $('clock').textContent=declined?w().declined:w().ended+(t0?' · '+mmss():'');status(note?'done':'',note||'');$('back').href='/chat/'+token;$('back').focus()}
+function keyboard(on){$('f').hidden=!on;$('kb').classList.toggle('on',on);$('kb').setAttribute('aria-pressed',on);if(on)$('t').focus()}
+$('ans').onclick=async()=>{live=true;main.dataset.state='live';t0=Date.now();$('clock').textContent='00:00';tick=setInterval(()=>$('clock').textContent=mmss(),1000);status('wait',w().wait);$('talk').focus();
+ try{const j=await(await fetch('/api/chat/'+token)).json();lang=j.lang;words();const m=j.messages.filter(m=>m.sender!=='customer').pop();if(j.opted_out||!m)return hang();await say(m.text);listen()}catch{status('bad',w().conn)}};
+$('dec').onclick=()=>hang('',true);
+$('talk').onclick=()=>{speechSynthesis.cancel();listen()};$('end').onclick=()=>hang();$('kb').onclick=()=>keyboard($('f').hidden);
+$('f').onsubmit=e=>{e.preventDefault();const v=$('t').value;$('t').value='';speechSynthesis.cancel();try{rec&&rec.abort()}catch{}send(v)};
+fetch('/api/chat/'+token).then(r=>r.json()).then(j=>{lang=W[j.lang]?j.lang:'en';brand=j.brand;words()}).catch(()=>words());words();
+</script></body></html>

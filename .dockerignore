@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+data
+docs
+evals/*
+!evals/sample_conversations.jsonl
+tests
+scripts
+.env
+**/__pycache__
+*.db*

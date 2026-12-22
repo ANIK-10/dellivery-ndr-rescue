@@ -1,0 +1,14 @@
+{
+  "_doc": "Per-brand policy. 'default' applies unless a brand overrides a key. tone: formal | friendly. languages: replies fall back to the first one listed if a customer writes in another. allowed_actions: remove one and the agent hands that request to the desk instead of doing it.",
+  "default": {
+    "tone": "formal",
+    "languages": ["en", "hi", "hinglish", "ta"],
+    "allowed_actions": ["reattempt", "address", "prepaid", "rto"]
+  },
+  "brands": {
+    "boAt": {"tone": "friendly"},
+    "Bewakoof": {"tone": "friendly"},
+    "Snitch": {"tone": "friendly"},
+    "The Souled Store": {"tone": "friendly"}
+  }
+}

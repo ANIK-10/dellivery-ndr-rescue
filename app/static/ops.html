@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NDR desk</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%230B1B19%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2222.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22Segoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const set=()=>{let t='auto';try{t=localStorage.getItem('theme')||'auto'}catch{}document.documentElement.dataset.theme=['light','dark'].includes(t)?t:'auto'};set();addEventListener('storage',e=>{if(e.key==='theme')set()})})()</script>
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-var.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;src:url(/fonts/poppins-latin-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;src:url(/fonts/poppins-latin-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;
+ --page:#F7F7F9;--card:#FFFFFF;--canvas:#FBFBFC;--dot:#D9DCE1;--line:#E8E8EC;--line2:#DCDDE2;--ink:#0B1B19;--text:#1C2024;--dim:#5B5F66;--faint:#62666D;
+ --primary:#0B1B19;--primaryh:#22302E;--onprimary:#FFFFFF;--soft:rgba(11,27,25,.05);--softh:rgba(11,27,25,.09);--sel:rgba(11,27,25,.06);
+ --blue:#0B68B8;--bluebg:#EDF6FF;--ok:#18794E;--okbg:#E9F6EE;--warn:#A35200;--warnbg:#FFF4E0;--bad:#CE2C31;--badbg:#FFF0F0;--me:#F1F1F3;--ring:rgba(13,116,206,.22);--ondd:#FFFFFF;
+ --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.04);--float:0 4px 16px -4px rgba(16,24,40,.10),0 1px 3px rgba(16,24,40,.05);--pop:0 16px 40px -12px rgba(16,24,40,.22),0 2px 6px rgba(16,24,40,.06);
+ --wash:radial-gradient(55% 90% at 0% 0%,rgba(186,198,240,.55),transparent 70%),radial-gradient(45% 80% at 55% 0%,rgba(214,226,244,.6),transparent 70%),radial-gradient(40% 90% at 100% 20%,rgba(196,232,210,.55),transparent 70%);
+ --ease:cubic-bezier(.22,1,.36,1);--fast:150ms;--slow:260ms;
+ --sans:Inter,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Segoe UI",system-ui,-apple-system,sans-serif;--display:Poppins,var(--sans)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
+ --page:#0E1011;--card:#16181A;--canvas:#121415;--dot:#2A2D31;--line:#26292C;--line2:#33373B;--ink:#EDEEF0;--text:#E2E4E7;--dim:#A0A4AB;--faint:#8F939B;
+ --primary:#EDEEF0;--primaryh:#FFFFFF;--onprimary:#0E1011;--soft:rgba(255,255,255,.06);--softh:rgba(255,255,255,.1);--sel:rgba(255,255,255,.07);
+ --blue:#70B8FF;--bluebg:#0D2847;--ok:#3DD68C;--okbg:#0F2E22;--warn:#FFCA16;--warnbg:#302008;--bad:#FF9592;--badbg:#3B1219;--me:#202326;--ring:rgba(112,184,255,.28);--ondd:#2A0A0D;
+ --sh:0 1px 2px rgba(0,0,0,.4);--float:0 4px 16px -4px rgba(0,0,0,.5);--pop:0 16px 40px -12px rgba(0,0,0,.7);
+ --wash:radial-gradient(55% 90% at 0% 0%,rgba(90,105,170,.18),transparent 70%),radial-gradient(40% 90% at 100% 20%,rgba(60,140,100,.14),transparent 70%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --page:#0E1011;--card:#16181A;--canvas:#121415;--dot:#2A2D31;--line:#26292C;--line2:#33373B;--ink:#EDEEF0;--text:#E2E4E7;--dim:#A0A4AB;--faint:#8F939B;
+ --primary:#EDEEF0;--primaryh:#FFFFFF;--onprimary:#0E1011;--soft:rgba(255,255,255,.06);--softh:rgba(255,255,255,.1);--sel:rgba(255,255,255,.07);
+ --blue:#70B8FF;--bluebg:#0D2847;--ok:#3DD68C;--okbg:#0F2E22;--warn:#FFCA16;--warnbg:#302008;--bad:#FF9592;--badbg:#3B1219;--me:#202326;--ring:rgba(112,184,255,.28);--ondd:#2A0A0D;
+ --sh:0 1px 2px rgba(0,0,0,.4);--float:0 4px 16px -4px rgba(0,0,0,.5);--pop:0 16px 40px -12px rgba(0,0,0,.7);
+ --wash:radial-gradient(55% 90% at 0% 0%,rgba(90,105,170,.18),transparent 70%),radial-gradient(40% 90% at 100% 20%,rgba(60,140,100,.14),transparent 70%)}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--sans);background:var(--page);color:var(--text);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11"}
+body::before{content:"";position:absolute;inset:0 0 auto 0;height:440px;background:var(--wash);pointer-events:none;z-index:0}
+#app,#login{position:relative;z-index:1}
+h1,h2,.title,.kc b,.who b{font-family:var(--display);font-weight:500;letter-spacing:-.02em;color:var(--ink);margin:0}
+h2{font-size:15px;margin-bottom:4px}
+small,td,#count,#info,.kc b,.m small,ol small,.writes small{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}.dim{color:var(--dim)}
+.eb{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--blue);letter-spacing:.01em}
+
+/* controls */
+button,select,input,textarea{font:inherit;color:var(--text);border-radius:8px;transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),color var(--fast) var(--ease),box-shadow var(--fast) var(--ease),opacity var(--fast) var(--ease)}
+button{min-height:34px;padding:6px 14px;border:0;background:var(--soft);color:var(--ink);font-weight:500;cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){background:var(--softh)}
+button.p{background:var(--primary);color:var(--onprimary)}button.p:hover:not(:disabled){background:var(--primaryh)}
+button.d{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1px var(--line2)}button.d:hover:not(:disabled){background:var(--badbg);box-shadow:inset 0 0 0 1px transparent}
+button.dd{background:var(--bad);color:var(--ondd)}button.dd:hover:not(:disabled){background:var(--bad);opacity:.9}
+button:disabled{opacity:.4;cursor:not-allowed}
+select,input,textarea{min-height:34px;padding:6px 12px;background:var(--card);border:1px solid var(--line2);box-shadow:var(--sh)}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:30px;background-repeat:no-repeat;background-position:right 11px center;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2380838D' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+select:hover,input:hover,textarea:hover{border-color:var(--faint)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px var(--ring)}
+.link{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;border-radius:6px;padding:4px 6px;transition:text-decoration-color var(--fast) var(--ease)}.link:hover{text-decoration-color:currentColor}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+
+/* top of the page */
+header{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:14px 24px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.mark{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--primary);color:var(--onprimary);font:600 13px/1 var(--display)}
+header h1{font-size:17px;font-weight:600}
+header label{display:flex;align-items:center;gap:8px;color:var(--dim)}#info{font-size:13px;color:var(--dim)}
+.hero{display:flex;gap:8px 32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding:8px 24px 20px}
+.title{font-size:28px;line-height:1.2;letter-spacing:-.03em}.sub{margin:0;max-width:62ch;color:var(--dim);font-size:15px;line-height:1.6}
+.panel{margin:0 24px 12px;padding:16px 20px;animation:reveal var(--slow) var(--ease)}
+#demopanel{display:grid;gap:14px}#demopanel label{display:grid;gap:6px;font-weight:500;font-size:13px;color:var(--ink)}#demopanel p{margin:0}#demopanel .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+#more{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}#more p{max-width:260px;margin:0;line-height:1.6}
+table{border-collapse:collapse}th,td{padding:6px 16px 6px 0;text-align:left;border-bottom:1px solid var(--line)}th+th,td+td{text-align:right}th{color:var(--dim);font-weight:500;font-size:13px}tr:last-child td{border-bottom:0}
+
+/* metrics */
+#kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:0 24px 16px}
+.kc{display:flex;flex-direction:column;gap:6px;padding:14px 16px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.kc span{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .ib{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%}.seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:999px;background:var(--card)}.seg button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--dim);box-shadow:none}.seg button:hover{background:var(--soft);color:var(--ink)}.seg button[aria-checked=true]{background:var(--primary);color:var(--onprimary)}.skip{position:absolute;left:12px;top:-60px;z-index:50;padding:8px 14px;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:var(--pop);font-weight:600}.skip:focus{top:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.row .a{min-width:0;flex-wrap:wrap;row-gap:2px}.row .a b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .a .tag{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.book .acts-bar{grid-template-columns:minmax(0,1fr)}.book .acts-bar select{width:100%;min-width:0}.book .acts-bar button{grid-column:1/-1}.row.pin{outline:1px dashed var(--line2)}.row .pinl{font-size:11.5px;color:var(--blue);font-weight:600}.book .note{margin:0 0 8px;font-size:13px}.cnt{font-size:12px;margin-left:auto}.cnt.over{color:var(--bad)}#quiet:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.kc b{font-size:24px;line-height:1.2}
+.kc.warn{background:var(--warnbg);border-color:transparent}.kc.warn b,.kc.warn span{color:var(--warn)}
+
+/* workspace */
+#main{display:grid;grid-template-columns:minmax(280px,360px) minmax(320px,1fr) minmax(260px,340px);gap:12px;padding:0 24px 24px;height:max(560px,calc(100dvh - 120px))}
+#main>section{min-width:0;min-height:0;overflow:auto}
+#lcol{display:flex;flex-direction:column}#list{flex:1;padding:4px 0}
+#filters{display:flex;flex-wrap:wrap;gap:8px;padding:12px;position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+#filters input{flex:1 1 100%}#filters select{flex:1 1 calc(50% - 4px);min-width:0;text-overflow:ellipsis}
+.row{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;width:calc(100% - 16px);margin:2px 8px;padding:10px;text-align:left;white-space:normal;font-weight:400;border-radius:10px;background:transparent;min-height:0;color:var(--text)}
+.row:hover:not(:disabled){background:var(--soft)}.row[aria-current=true]{background:var(--sel)}.row:focus-visible{outline-offset:-2px}
+.rc{display:grid;gap:2px;min-width:0}.rc .a{display:flex;justify-content:space-between;align-items:center;gap:8px}.rc .a b{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .meta{color:var(--faint);font-size:12.5px}.rc .why{color:var(--warn);font-size:13px}.rc .l{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font:600 12px/1 var(--sans);letter-spacing:.02em}
+.pager{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--line)}#count{font-size:13px;color:var(--dim)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:0 9px;border-radius:999px;background:var(--soft);color:var(--dim);font-size:12px;font-weight:500;line-height:22px;white-space:nowrap}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.acc{background:var(--bluebg);color:var(--blue)}
+#quiet{cursor:help}
+.note{padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.5}.note.ok{background:var(--okbg);color:var(--ok)}.note.warn{background:var(--warnbg);color:var(--warn)}
+
+/* conversation canvas */
+#conv{display:flex;flex-direction:column;background:var(--canvas) radial-gradient(circle,var(--dot) 1px,transparent 1.2px) 0 0/18px 18px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.who{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}#conv .bar button.who{min-height:0;height:auto;margin:-4px 0 -4px -6px;margin-right:auto;padding:4px 8px 4px 6px;background:transparent;border-radius:12px;text-align:left;font-size:inherit;font-weight:400;color:inherit;white-space:normal}#conv .bar button.who:hover{background:var(--soft)}#conv .bar button.who:hover b{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.who .chev{flex:none;color:var(--faint)}#conv .bar .ib{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%}#quiet::before{display:none}#quiet{gap:6px}#quiet .flag{display:block;flex:none;border-radius:2px}.who b{font-size:15px}.who .dim{font-size:13px}
+#chat{flex:1;min-height:0;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:min(78%,560px);padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.6}
+.m.customer{border-top-left-radius:4px}.m.agent,.m.ops{align-self:flex-end;background:var(--me);border-color:transparent;box-shadow:none;border-top-right-radius:4px}.m.ops{background:var(--bluebg)}
+.m small{display:block;margin-top:4px;color:var(--faint);font-size:12px;line-height:1.4}.m .tr{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2);color:var(--faint);font-size:12px;line-height:1.4;white-space:normal}.m .tr.off{border-top:0;padding-top:0;margin-top:2px}.m.tx{box-shadow:inset 3px 0 0 var(--blue),var(--sh)}.m.agent.tx,.m.ops.tx{box-shadow:inset 3px 0 0 var(--blue)}.tl{all:unset;cursor:pointer;color:var(--blue);font-weight:500;border-radius:4px}.tl:hover{text-decoration:underline;text-underline-offset:3px}.tl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}#trpanel{display:flex;flex-direction:column;gap:16px}#trpanel label{display:flex;align-items:center;gap:10px;color:var(--ink)}#trpanel select{flex:1}.packs{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}.packs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}#trpacks .eb{margin-bottom:8px}#trpacks small{display:block;line-height:1.5}#trpanel input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--primary)}#treng{font-size:13px;line-height:1.6}.m.in{animation:rise var(--slow) var(--ease) both}
+#say{padding:12px 16px 4px}.cfoot{display:flex;align-items:center;gap:8px}.rtools{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}.rtools select{flex:none;width:auto;min-height:30px;padding:2px 28px 2px 10px;font-size:13px}.rtools button{min-height:30px;padding:2px 12px;font-size:13px}.rtools .dim{font-size:12.5px}.tp{margin-bottom:8px;padding:10px 12px;border:1px solid var(--line2);border-left:3px solid var(--blue);border-radius:12px;background:var(--card);box-shadow:var(--float);animation:rise var(--slow) var(--ease)}.tph{display:flex;justify-content:space-between;align-items:center;gap:8px}.tph .eb{margin:0}.tp textarea{width:100%;max-height:96px;margin:6px 0;padding:6px 10px;border:1px solid var(--line);background:var(--canvas);resize:vertical;font-size:14.5px;line-height:1.55}.back{margin:0;font-size:13px;line-height:1.5;color:var(--text)}.tpa{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center}.tpa button{min-height:30px;padding:2px 12px;font-size:13px}.tpa .tl{padding:0 4px}.warnt{color:var(--warn);font-size:12.5px}
+.composer{display:flex;flex-direction:column;gap:2px;padding:8px 8px 8px 14px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--float);transition:border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+.composer:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--ring),var(--float)}
+.composer textarea{flex:1;min-width:0;border:0;box-shadow:none;padding:6px 0;background:transparent;resize:none;line-height:1.5}.composer textarea:focus-visible{box-shadow:none}
+.send{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:var(--primary);color:var(--onprimary)}.send:hover:not(:disabled){background:var(--primaryh)}
+.acts-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts-bar select{width:100%}.acts-bar button{grid-column:span 1}#side .book{background:var(--bluebg)}#side .book .eb{margin-bottom:10px}.acts-bar .dim{font-size:13px;margin-right:4px}
+.err:empty{display:none}.err{margin:8px 16px;padding:8px 12px;border-radius:10px;background:var(--badbg);color:var(--bad);font-size:13px}
+.empty{margin:auto;padding:48px 24px;color:var(--dim);text-align:center;max-width:340px;line-height:1.6}.empty b{display:block;font:500 16px/1.4 var(--display);letter-spacing:-.02em;color:var(--ink);margin-bottom:4px}
+
+/* shipment panel */
+.sec{padding:16px 20px;border-bottom:1px solid var(--line)}.sec:last-child{border-bottom:0}
+.kv{display:grid;gap:4px}.kv .note{margin-top:8px}.kv h2{font-size:17px}
+ol{list-style:none;margin:0;padding:0}ol li{position:relative;margin-left:4px;padding:0 0 14px 18px;border-left:1px dashed var(--line2)}ol li:last-child{padding-bottom:0;border-left-color:transparent}
+ol li::before{content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--card);border:2px solid var(--line2)}
+ol li:last-child::before{border-color:var(--blue);background:var(--blue)}ol small{display:block;color:var(--faint);font-size:12px}
+.writes{list-style:none;margin:0;padding:0;display:grid;gap:10px}.writes li{padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.writes .a{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:500}.writes small{color:var(--faint);font-size:12px}
+
+/* loading */
+.sk{display:block;height:10px;border-radius:5px;background:var(--soft);animation:pulse 1.6s ease-in-out infinite}
+.skrow{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 18px}.skrow>div{display:grid;gap:8px}.skrow .sk:first-child{border-radius:50%}
+.sks{display:grid;gap:12px;padding:20px}
+.skc{padding:24px;display:flex;flex-direction:column;gap:12px}.skm{width:min(60%,360px);display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.skm.r{align-self:flex-end;background:var(--me);border-color:transparent}
+
+/* sign in */
+
+
+
+
+
+/* dialog and toast */
+dialog{width:min(440px,calc(100% - 32px));padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);box-shadow:var(--pop)}
+dialog[open]{animation:rise var(--slow) var(--ease)}dialog::backdrop{background:rgba(11,27,25,.28);backdrop-filter:blur(2px);animation:fade var(--slow) var(--ease)}
+dialog h2{font-size:18px;margin-bottom:8px}dialog p{margin:0 0 24px;color:var(--dim);line-height:1.6}dialog .acts{display:flex;justify-content:flex-end;gap:8px}
+/* chat and call panel: opens over the console instead of a new tab */
+#peek{width:min(440px,calc(100vw - 32px));height:min(800px,calc(100dvh - 48px));padding:0;overflow:hidden;border-radius:20px;background:var(--page)}
+#peek[open]{display:flex;flex-direction:column}
+.pk-bar{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.pk-bar>div{margin-right:auto;min-width:0}.pk-bar .eb{margin:0 0 2px}.pk-bar h2{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-bar .link{font-size:13px}#peektr{min-height:32px;padding:4px 12px;font-size:13px;white-space:nowrap}#peektr[aria-pressed=true]{background:var(--soft)}#peekx,.px{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;flex:none}.pop{padding:0;overflow:hidden;border-radius:20px;width:min(500px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}.pop[open]{display:flex;flex-direction:column}.pop.wide{width:min(980px,calc(100vw - 32px))}.pop-body{padding:20px;overflow:auto}#more.pop-body{padding:24px}.pk-body{flex:1;display:flex;min-height:0}#peekp{display:none}#peek.wide{width:min(1080px,calc(100vw - 32px))}#peek.wide #peekp{display:block;flex:0 0 400px;overflow:auto;background:var(--card);border-right:1px solid var(--line)}#peekp .sec{padding:14px 20px}.pf-head{display:flex;gap:14px;align-items:center}.pf-head>div{flex:1;min-width:0}#peekp .pr{grid-template-columns:120px 1fr 28px;align-items:center}#peekp .pr b{min-width:0;overflow-wrap:anywhere}.cp{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-width:26px;padding:0 5px;border-radius:8px;color:var(--faint);cursor:pointer;font-size:12px;font-weight:500;transition:background var(--fast),color var(--fast)}.cp:hover{background:var(--soft);color:var(--ink)}.cp:focus-visible{outline:2px solid var(--blue);outline-offset:1px;color:var(--ink)}.cp.ok,.cp.ok:hover{color:var(--ok)}.cp.bad,.cp.bad:hover{color:var(--bad)}.pr .cp{opacity:.85}.pr:hover .cp,.pr .cp:focus-visible,.pr .cp.ok,.pr .cp.bad{opacity:1}.sechd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}.sechd .eb{margin:0}.sechd .cp,.pf-head .cp{color:var(--blue)}.pf-head .cp{align-self:flex-start;border:1px solid var(--line);padding:0 9px;height:30px}.pf-head .av{width:48px;height:48px;font-size:16px}.pf-head h3{margin:0;font:500 18px/1.3 var(--display);color:var(--ink);letter-spacing:-.02em}.pf-head .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pr{display:grid;grid-template-columns:128px 1fr;gap:12px;padding:6px 0;font-size:13.5px;line-height:1.5}.pr+.pr{border-top:1px solid var(--line)}.pr>span{color:var(--dim)}.pr>b{font-weight:500;color:var(--ink);overflow-wrap:anywhere}.pr .tl{margin-left:8px;font-size:12px}@media(max-width:860px){#peek.wide .pk-body{flex-direction:column}#peek.wide #peekp{flex:0 0 auto;max-height:45%;border-right:0;border-bottom:1px solid var(--line)}}
+#peekf{flex:1;min-width:0;width:100%;border:0;background:var(--page)}
+#toast{position:fixed;right:24px;bottom:24px;z-index:10;max-width:min(380px,calc(100% - 48px));padding:12px 16px;border-radius:12px;background:var(--primary);color:var(--onprimary);box-shadow:var(--pop);line-height:1.5;
+ opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity var(--slow) var(--ease),transform var(--slow) var(--ease)}
+#toast.show{opacity:1;transform:none}#toast.bad{background:var(--bad);color:var(--ondd)}
+
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}@keyframes reveal{from{opacity:0;transform:translateY(-4px)}}@keyframes fade{from{opacity:0}}@keyframes pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* One screen on desktop: the page itself never scrolls. The list, the chat and the shipment panel scroll inside. */
+@media(min-width:1001px) and (min-height:540px){#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}#app>*{flex:none}#main{flex:1 1 auto;min-height:0;height:auto}}
+/* Laptop screens: a smaller title and metric cards leave more room for the work area. */
+/* On laptop-height screens the banner goes and the cards slim down, so the chat gets the room. */
+@media(min-width:1001px) and (max-height:1000px){header{padding:10px 24px}.hero{display:none}#kpi{padding-bottom:12px}.kc{padding:9px 14px;gap:0}.kc b{font-size:20px}.kc span{font-size:12.5px}}
+/* Short screens: slimmer metric cards and a lower translation box. */
+@media(min-width:1001px) and (max-height:760px){#kpi{gap:8px;padding-bottom:10px}.kc{gap:0;padding:6px 12px;border-radius:12px}.kc span{font-size:12px}.kc b{font-size:17px;white-space:nowrap}.tp textarea{max-height:60px}}
+/* Narrower desktops: side columns give up some width and the chat header buttons get smaller, so they stay on one line. */
+@media(min-width:1001px) and (max-width:1320px){#main{grid-template-columns:296px minmax(0,1fr) 256px}.kvs .pr{grid-template-columns:1fr;gap:0}.kvs .pr>span{font-size:12px}}
+@media(min-width:1321px) and (max-width:1500px){#main{grid-template-columns:300px minmax(0,1fr) 290px}}
+@media(min-width:1001px) and (max-width:1500px){#filters select{flex-basis:calc(50% - 4px)}.acts-bar button{padding:6px 8px;font-size:13px}#conv .bar{gap:6px;padding:10px 12px}#conv .bar .link{min-height:32px;padding:4px 10px;font-size:13px}#conv .bar .av{width:30px;height:30px}}
+@media(max-width:1000px){#main{display:flex;flex-direction:column;height:auto}#main>section{max-height:72dvh}#conv{height:72dvh}}
+@media(max-width:640px){header,.hero{padding-left:16px;padding-right:16px}#kpi{padding:0 16px 16px;gap:8px;grid-template-columns:1fr 1fr}#main{padding:0 12px 16px}.panel{margin:0 16px 12px}.title{font-size:23px}#chat{padding:16px}}
+
+
+/* ---- sign in: brand panel on the left, the form on the right ---- */
+#login.auth{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100dvh}
+#login.auth[hidden]{display:none}
+.pitch{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:32px;margin:16px 0 16px 16px;padding:36px 40px;border-radius:24px;overflow:hidden;color:#E9EEED;
+ background:radial-gradient(80% 60% at 0% 0%,rgba(110,130,220,.35),transparent 70%),radial-gradient(70% 60% at 100% 100%,rgba(60,170,120,.3),transparent 70%),#0B1B19}
+.pitch::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1.3px) 0 0/20px 20px;pointer-events:none}
+.pitch>*{position:relative;z-index:1}
+.pb{display:flex;align-items:center;gap:10px}.pb .mark{width:30px;height:30px;background:#fff;color:#0B1B19}.pb b{font:600 17px/1 var(--display);letter-spacing:-.02em;color:#fff}
+.pill{margin-left:4px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:12px;font-weight:500;color:#C9D3D1}
+.pmid{display:grid;gap:24px;max-width:500px}
+.pitch h2{margin:0;font:500 clamp(26px,2.6vw,36px)/1.15 var(--display);letter-spacing:-.03em;color:#fff}
+.pitch ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.pitch li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;color:#C9D3D1}.pitch li svg{flex:none;margin-top:3px;color:#5BE0A0}
+.demo{display:grid;gap:8px;padding:16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(4px)}
+.dm{max-width:85%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.5}.dm small{display:block;margin-top:2px;font-size:11px;opacity:.6}
+.dm.c{background:rgba(255,255,255,.95);color:#0B1B19;border-top-left-radius:5px}.dm.a{justify-self:end;background:#1F3A35;color:#F1F5F4;border-top-right-radius:5px}
+.dstat{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12.5px;color:#9FE8C2}.dstat .dot{width:7px;height:7px;border-radius:50%;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.2)}
+.pf{margin:0;font-size:12.5px;color:#93A3A0}
+.sign{display:grid;place-items:center;padding:40px 24px}
+.sbox{width:min(380px,100%);display:flex;flex-direction:column;animation:rise var(--slow) var(--ease)}
+.sbox .mark.sm{width:40px;height:40px;font-size:18px;border-radius:12px;margin-bottom:20px}
+.sbox .eb{margin:0 0 6px}.sbox h1{font-size:26px;letter-spacing:-.03em;line-height:1.2}
+.sbox .lead{margin:10px 0 28px;color:var(--dim);line-height:1.6;font-size:14.5px}
+.sbox label{margin-bottom:6px;font-weight:500;font-size:13px;color:var(--ink)}
+.pwf{position:relative}.pwf input{width:100%;min-height:44px;padding-right:46px;font-size:15px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:36px;padding:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--faint)}
+.eye:hover:not(:disabled){background:var(--soft);color:var(--ink)}.eye[aria-pressed=true] .slash{display:none}.eye[aria-pressed=false] .slash{display:inline}
+.caps{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:12.5px;font-weight:500;color:var(--warn)}.caps::before{content:"⇪";font-size:13px}
+#lgo{width:100%;min-height:44px;margin-top:20px;font-size:14.5px;gap:10px}
+#lgo .spin{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+.sbox .err{margin:14px 0 0;display:flex;gap:8px;align-items:flex-start}.sbox .err:empty{display:none}.sbox .err:not(:empty)::before{content:"!";flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:1px;border-radius:50%;background:var(--bad);color:var(--ondd);font-size:11px;font-weight:700}
+.help{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--faint)}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(max-width:900px){#login.auth{grid-template-columns:1fr}.pitch{display:none}.sign{padding-top:12vh;place-items:start center}}
+
+/* sign in / create account */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:20px;padding:3px;border-radius:12px;background:var(--soft)}
+.tabs button{min-height:34px;border-radius:9px;background:transparent;box-shadow:none;color:var(--dim);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh),inset 0 0 0 1px var(--line)}
+#login[data-mode=in] [data-m]:not([data-m~=in]),#login[data-mode=up] [data-m]:not([data-m~=up]),#login[data-mode=fg] [data-m]:not([data-m~=fg]),#login[data-mode=sent] [data-m]:not([data-m~=sent]),#login[data-mode=rs] [data-m]:not([data-m~=rs]){display:none!important}
+.lk.sm{font-size:12.5px;font-weight:500}.sbox>.ok{display:grid;place-items:center;width:48px;height:48px;margin-bottom:18px;border-radius:14px;background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.sbox .f{display:flex;flex-direction:column;margin-bottom:12px}.sbox .f input{min-height:44px;font-size:15px}
+.sbox .f label{margin-bottom:6px}.lrow{display:flex;justify-content:space-between;align-items:baseline}.lrow label{margin-bottom:6px}
+.sbox .hint{font-size:12px;color:var(--faint)}.sbox .f>small.hint{margin-top:6px;line-height:1.5}
+.sbox .lead{margin-bottom:18px}#lgo{margin-top:8px}
+#login[data-mode=sent] .sbox>.mark{display:none}
+/* The form starts at a fixed height and grows downwards, so switching tabs never moves them. */
+#login .sign{place-items:start center;padding-block:max(20px,calc((100dvh - 600px) / 2)) 20px}
+@media(min-width:901px){#login .sbox>.mark{display:none}}
+@media(max-width:900px){#login .sign{padding-block:max(20px,8vh) 24px}}
+@media(max-height:800px){#login[data-mode=up] #llead{display:none}#login[data-mode=up] #lh{margin-bottom:16px}}
+@media(max-height:720px){.sbox .f input{min-height:40px}.tabs{margin-bottom:16px}.sbox .f{margin-bottom:10px}.sbox .err{margin-top:10px;padding:6px 10px}#lgo{margin-top:4px}}
+@media(max-height:760px){.pitch{padding:28px 36px;gap:20px}.pmid{gap:18px}}
+@media(max-height:680px){.pitch .demo{display:none}.pitch h2{font-size:clamp(24px,2.3vw,30px)}}
+.lk{all:unset;cursor:pointer;color:var(--blue);font-weight:600;border-radius:4px}.lk:hover{text-decoration:underline;text-underline-offset:3px}.lk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* the signed-in person */
+.um{position:relative;flex:none}
+#me{border-radius:50%;background:var(--primary);color:var(--onprimary);box-shadow:none;font:600 12px/1 var(--sans);letter-spacing:.02em}#me:hover{background:var(--primaryh)}
+.mav{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--onprimary);font:600 12px/1 var(--sans)}
+
+/* your account */
+.acct{width:min(820px,calc(100vw - 32px))}
+#acct{display:grid;gap:20px;padding:22px 24px}
+.ahead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.mav.lg{width:48px;height:48px;font-size:16px}
+.aid b{display:block;font-size:16px;font-weight:600;color:var(--ink)}.aid small{display:block;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.ainfo{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:12px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
+.ainfo div{padding:10px 12px;background:var(--soft)}.ainfo dt{font-size:11.5px;font-weight:500;color:var(--faint);margin-bottom:3px}.ainfo dd{margin:0;font-size:13px;font-weight:500;color:var(--ink)}
+.acols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.asec{display:flex;flex-direction:column;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.asec h3{margin:0;font-size:14.5px;font-weight:600;color:var(--ink)}.asec>p.dim{margin:4px 0 12px;font-size:12.5px;line-height:1.5}
+.asec label{margin:8px 0 5px;font-size:13px;font-weight:500;color:var(--ink)}.asec label .hint{font-weight:400;color:var(--faint);font-size:12px}
+.asec input{min-height:38px}#pcf[hidden]{display:none}#pcf{display:flex;flex-direction:column}
+.arow{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:auto;padding-top:14px}
+.amsg{flex:1;font-size:12.5px;line-height:1.4;color:var(--dim)}.amsg[data-k=ok]{color:var(--good,#1F9D61)}.amsg[data-k=bad]{color:var(--bad)}
+.afoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}.afoot p{margin:0;font-size:13px}
+#out{display:inline-flex;gap:8px;align-items:center}
+@media(max-height:760px) and (min-width:721px){.asec>p.dim{display:none}#acct{gap:14px;padding:16px 22px}.asec{padding:14px 16px}.asec label{margin:6px 0 4px}.ainfo{margin-top:8px}.ainfo div{padding:8px 12px}.arow{padding-top:10px}.afoot{padding-top:12px}}
+@media(max-width:720px){.acols{grid-template-columns:1fr}.ainfo{grid-template-columns:1fr 1fr}#acct{padding:18px}}
+/* ---- Layout polish: one control height, one radius, aligned groups ---- */
+:root{--h:34px;--rc:10px;--ring1:inset 0 0 0 1px var(--line2)}
+button,select,input,textarea{border-radius:var(--rc)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--h);padding:0 14px;background:var(--card);color:var(--ink);box-shadow:var(--ring1),var(--sh);font-size:13.5px;line-height:1.2}
+button:hover:not(:disabled){background:color-mix(in srgb,var(--card),var(--ink) 5%)}
+button.p{box-shadow:var(--sh)}button.p:hover:not(:disabled){background:var(--primaryh)}
+button.dd{box-shadow:none}button.d{background:var(--card)}
+button svg{flex:none}
+select,input{min-height:var(--h);font-size:13.5px}textarea{font-size:14px}
+/* header */
+header{gap:10px;min-height:60px;padding:12px 24px;flex-wrap:nowrap}
+.brand{margin-right:0;flex:none}.brand h1{white-space:nowrap}
+.vr{flex:none;width:1px;height:20px;background:var(--line2);margin:0 4px}
+.hstat{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+#quiet{line-height:28px;padding:0 11px;font-size:12.5px;background:var(--card);box-shadow:var(--ring1)}#quiet.warn{background:var(--warnbg);box-shadow:none}
+#info{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:12.5px}
+#info::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--okbg)}#info.off::before{background:var(--faint);box-shadow:0 0 0 3px var(--soft)}#info:empty{display:none}
+.tools{display:flex;align-items:center;gap:8px;flex:none}
+header label.fld{display:inline-flex;align-items:center;gap:0;height:var(--h);padding-left:12px;border-radius:var(--rc);background:var(--card);box-shadow:var(--ring1),var(--sh);color:var(--dim);font-size:13px}
+.fld select{min-height:calc(var(--h) - 2px);height:calc(var(--h) - 2px);border:0;box-shadow:none;background-color:transparent;padding:0 30px 0 8px;font-weight:500;color:var(--ink)}
+.fld select:focus-visible{box-shadow:none}.fld:focus-within{box-shadow:inset 0 0 0 1px var(--blue),0 0 0 3px var(--ring)}
+header .tb svg{color:var(--dim)}header .tb.on{box-shadow:inset 0 0 0 1px var(--blue),var(--sh)}header .tb.on svg{color:var(--blue)}header .tb:hover svg{color:var(--ink)}
+.seg{height:var(--h);padding:2px;gap:2px;border:0;border-radius:var(--rc);box-shadow:var(--ring1),var(--sh)}
+.seg button{width:30px;height:30px;min-height:30px;border-radius:8px;box-shadow:none}
+header .ib,#conv .bar .ib,.pager .ib{width:var(--h);height:var(--h);min-height:var(--h);padding:0;border-radius:var(--rc)}
+/* metric cards */
+#kpi{gap:12px}.kc{justify-content:center;border-radius:12px}.kc span{font-size:12.5px;font-weight:500}
+/* conversation list */
+#filters{gap:8px;padding:12px}#filters select{font-size:13px;padding-right:26px;background-position:right 10px center}
+.row{gap:12px;margin:1px 8px;padding:10px 12px;box-shadow:none;border-radius:10px}
+.row .rc{gap:1px}.row .rc .a{flex-wrap:nowrap;gap:8px;min-height:22px}.row .rc .a b{font-size:14px}
+.row .tag{line-height:20px;padding:0 8px;font-size:11.5px}
+.row .rc .meta,.row .rc .why,.row .rc .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .rc .why{font-size:12.5px;font-weight:500}.row .rc .l{font-size:13px}
+.row .av{margin-top:1px}
+.pager{padding:10px 12px}.pager .ib{width:32px;height:32px;min-height:32px}#count{white-space:nowrap;font-size:12.5px;text-align:center}
+/* conversation */
+#conv .bar{min-height:60px;padding:10px 16px;gap:8px}#conv .bar button.who{box-shadow:none}
+#conv .bar .tag{line-height:28px}
+.composer{border-radius:14px}
+/* booking and shipment */
+#side .sec{padding:16px 20px}
+#side .book .acts-bar{gap:8px}
+.kvs{display:grid;margin-top:2px}.kvs .pr{grid-template-columns:104px minmax(0,1fr);gap:12px;padding:7px 0;font-size:13px}.kvs .pr>span{color:var(--dim)}.kvs .pr>b{font-weight:500}
+#side .kv h2{font-size:16px;letter-spacing:-.01em}
+#side .kv .note{margin-top:10px}
+/* metrics window: two even columns, tables fill them */
+#more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px 40px}
+#more table{width:100%}#more th:last-child,#more td:last-child{padding-right:0}#more>p{grid-column:1/-1;max-width:none}
+#more th{font-size:12.5px}#more td{font-size:13.5px}
+/* translation window: tick boxes line up with the first line of their text */
+input[type=checkbox],input[type=radio]{min-height:0;height:16px;padding:0;box-shadow:none}
+#trpanel label:has(input[type=checkbox]){align-items:flex-start;line-height:1.5}#trpanel input[type=checkbox]{margin-top:3px;flex:none}
+.packs li{padding:8px 8px 8px 14px}.packs button{min-height:30px;font-size:13px}
+/* profile header: name and copy on one line, tags below in a row */
+.pf-head{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center}
+.pf-head>div{display:contents}.pf-head .av{grid-row:1/3}.pf-head h3{grid-column:2;grid-row:1;align-self:end}
+.pf-head>div>.dim{grid-column:2/4;grid-row:2;align-self:start;font-size:13px}.pf-head .cp{grid-column:3;grid-row:1;align-self:end}
+.pf-head .tags{grid-column:1/-1;grid-row:3;margin-top:12px}
+/* dialogs */
+dialog .acts button{min-width:88px}.pk-bar{min-height:64px}
+.px,#peekx{background:transparent;box-shadow:none}.px:hover,#peekx:hover{background:var(--soft)!important}
+/* smaller desktops: the header tools become icons, their names stay as tooltips */
+@media(min-width:1001px) and (max-width:1320px){.kvs .pr{grid-template-columns:1fr;gap:1px;padding:6px 0}.kvs .pr>span{font-size:12px}}
+@media(max-width:1320px){header .tb span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}header .tb{width:var(--h);padding:0}}
+@media(max-width:1100px){#info{display:none}}
+@media(max-width:760px){header{flex-wrap:wrap}.hstat{order:3;flex-basis:100%}.vr.hs{display:none}.tools{margin-left:auto}}
+@media(max-width:560px){header{padding:12px 16px;gap:10px 6px}.tools{display:contents}.tools .vr{display:none}.brand{order:0}.um{order:1;margin-left:auto}header::after{content:"";order:1;flex-basis:100%;height:0}header label.fld{order:2;flex:1 1 90px;min-width:0}.fld select{flex:1;min-width:0}#tbtn,#mbtn,#demo,#theme{order:2}.hstat{order:3;flex-basis:100%}#main{padding:0 12px 16px}}
+</style></head><body>
+<form id="login" class="auth" hidden novalidate>
+<aside class="pitch" aria-hidden="true"><div class="pb"><span class="mark">N</span><b>NDR desk</b><span class="pill">Dellivery pilot</span></div>
+ <div class="pmid"><h2>Rescue failed deliveries before they go back to the seller.</h2>
+ <ul><li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3" opacity=".45"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Customers pick a new day and time in chat, in their own language</li><li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3" opacity=".45"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Every agreed fix is written to the TMS once, never twice</li><li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3" opacity=".45"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Step in on any conversation with one click</li></ul>
+ <div class="demo"><div class="dm c">kal shaam ko bhej do<small>Customer · 4:02 pm</small></div><div class="dm a">Done. Your delivery is booked for tomorrow (Wed 23 Dec), evening (4–8 pm).<small>Agent · 4:02 pm</small></div><div class="dstat"><span class="dot"></span>Re-attempt booked · written to the TMS</div></div></div>
+ <p class="pf">For the delivery desk team. Customers never see this screen.</p></aside>
+<section class="sign"><div class="sbox"><span class="mark sm" aria-hidden="true">N</span>
+ <div class="tabs" role="tablist" aria-label="Account" data-m="in up"><button type="button" role="tab" id="tin" aria-selected="true" data-go="in">Sign in</button><button type="button" role="tab" id="tup" aria-selected="false" data-go="up">Create account</button></div>
+ <div class="ok" data-m="sent" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+ <p class="eb" id="leb">Welcome back</p><h1 id="lh">Sign in to the NDR desk</h1><p class="lead" id="llead">Use your own email and password. Every action you take on the desk carries your name.</p>
+ <div class="f" data-m="up"><label for="nm">Full name</label><input id="nm" autocomplete="name" maxlength="80" placeholder="Priya Sharma"></div>
+ <div class="f" data-m="in up fg"><label for="em">Work email</label><input id="em" type="email" autocomplete="username" maxlength="200" placeholder="you@company.com" spellcheck="false"></div>
+ <div class="f" data-m="in up rs"><div class="lrow"><label for="pw" id="pwl">Password</label><span class="hint" data-m="up rs">At least 8 characters</span><button type="button" class="lk sm" data-m="in" data-go="fg">Forgot password?</button></div><div class="pwf"><input id="pw" type="password" autocomplete="current-password" maxlength="200" aria-describedby="caps lerr"><button type="button" id="eye" class="eye" aria-label="Show password" aria-pressed="false" title="Show password"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><path class="slash" d="M2.5 13.5 13.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></div><p id="caps" class="caps" hidden>Caps Lock is on</p></div>
+ <div class="f" data-m="rs"><label for="pw2">Type it again</label><input id="pw2" type="password" autocomplete="new-password" maxlength="200"></div>
+ <div class="f" data-m="up" id="codef"><div class="lrow"><label for="code">Team access code</label><span id="codeh" class="hint">From your team lead</span></div><input id="code" type="password" autocomplete="off" maxlength="200" aria-describedby="codeh"></div>
+ <button id="lgo" class="p" data-m="in up fg rs">Sign in</button><button type="button" class="p" data-m="sent" data-go="in">Back to sign in</button><div id="lerr" class="err" role="alert"></div>
+ <p class="help"><span data-m="in">New to the desk? <button type="button" class="lk" data-go="up">Create an account</button></span><span data-m="up">Already have an account? <button type="button" class="lk" data-go="in">Sign in</button></span><span data-m="fg rs">Remembered it? <button type="button" class="lk" data-go="in">Back to sign in</button></span><span data-m="sent">Nothing arrived? <button type="button" class="lk" data-go="fg">Send another link</button></span><br data-m="in"><span data-m="in">You stay signed in on this computer for 12 hours, or until you sign out.</span></p></div></section></form>
+<div id="app" hidden>
+<a class="skip" href="#conv">Skip to the open conversation</a><div id="announce" class="sr" aria-live="polite"></div>
+<header><div class="brand"><span class="mark" aria-hidden="true">N</span><h1>NDR desk</h1></div><span class="vr hs" aria-hidden="true"></span>
+ <div class="hstat"><span id="quiet" class="tag" hidden></span><span id="info"></span></div>
+ <div class="tools"><label class="fld">Data <select id="src"><option value="">All</option><option value="live">Live</option><option value="demo">Demo</option><option value="eval">Test hooks</option></select></label><span class="vr" aria-hidden="true"></span>
+ <button id="tbtn" class="tb" aria-haspopup="dialog" title="Translation"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.4"/><path d="M1.75 8h12.5M8 1.75c1.7 1.8 2.5 3.9 2.5 6.25S9.7 12.45 8 14.25C6.3 12.45 5.5 10.35 5.5 8S6.3 3.55 8 1.75Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Translation</span></button>
+ <button id="mbtn" class="tb" aria-haspopup="dialog" title="More metrics"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>More metrics</span></button>
+ <span id="demo" hidden><button id="dbtn" class="tb" aria-haspopup="dialog" title="Demo tools"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 1.75h4M6.75 1.75v4.1L2.9 12.4a1.2 1.2 0 0 0 1.04 1.85h8.12a1.2 1.2 0 0 0 1.04-1.85L9.25 5.85v-4.1M4.6 9.5h6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Demo tools</span></button></span><span class="vr" aria-hidden="true"></span>
+ <div id="theme" class="seg" role="radiogroup" aria-label="Colour theme"><button role="radio" data-t="light" title="Light" aria-label="Light"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button role="radio" data-t="dark" title="Dark" aria-label="Dark"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button role="radio" data-t="auto" title="Automatic: follows this computer" aria-label="Automatic, follows this computer"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 13.75h5M8 11v2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+ <div class="um"><button id="me" class="ib" aria-haspopup="dialog" title="Your account" aria-label="Your account"><span id="mei"></span></button></div></header>
+<div class="hero"><div><p class="eb">Pilot overview</p><h2 class="title">Failed deliveries, rescued in chat</h2></div><p class="sub">The agent agrees a fix with each customer and writes it to the TMS once. Step in when a conversation needs the desk.</p></div>
+<div id="kpi" role="group" aria-label="Key metrics"><div class="kc"><span><i class="sk" style="width:70px"></i></span><b><i class="sk" style="width:56px;height:26px"></i></b></div><div class="kc"><span><i class="sk" style="width:56px"></i></span><b><i class="sk" style="width:48px;height:26px"></i></b></div><div class="kc"><span><i class="sk" style="width:64px"></i></span><b><i class="sk" style="width:48px;height:26px"></i></b></div><div class="kc"><span><i class="sk" style="width:56px"></i></span><b><i class="sk" style="width:72px;height:26px"></i></b></div><div class="kc"><span><i class="sk" style="width:110px"></i></span><b><i class="sk" style="width:56px;height:26px"></i></b></div><div class="kc"><span><i class="sk" style="width:72px"></i></span><b><i class="sk" style="width:32px;height:26px"></i></b></div><div class="kc"><span><i class="sk" style="width:100px"></i></span><b><i class="sk" style="width:48px;height:26px"></i></b></div></div>
+<div id="main"><section id="lcol" class="card" aria-label="Conversations"><div id="filters"><input id="q" type="search" placeholder="Search AWB or name" aria-label="Search AWB or name">
+<select id="status" aria-label="Status"><option value="">Any status</option><option value="ops">Needs desk</option><option value="open">Waiting for customer</option><option value="takeover">Taken over</option><option value="resolved">Resolved</option><option value="closed">Closed</option><option value="opted_out">Opted out</option></select>
+<select id="reason" aria-label="Reason"><option value="">Any reason</option><option value="CUSTOMER_NOT_REACHABLE">Not reachable</option><option value="ADDRESS_ISSUE">Address issue</option><option value="FUTURE_DELIVERY_REQUESTED">Later delivery</option><option value="CUSTOMER_REFUSED">Refused</option><option value="COD_NOT_READY">Cash not ready</option></select>
+<select id="brand" aria-label="Brand"><option value="">Any brand</option></select><select id="lang" aria-label="Language"><option value="">Any language</option><option value="en">English</option><option value="hi">Hindi</option><option value="hinglish">Hinglish</option><option value="ta">Tamil</option></select></div>
+<div id="list" aria-busy="true"><div class="skrow"><i class="sk" style="width:32px;height:32px"></i><div><i class="sk" style="width:55%;height:12px"></i><i class="sk" style="width:75%"></i><i class="sk" style="width:90%"></i></div></div><div class="skrow"><i class="sk" style="width:32px;height:32px"></i><div><i class="sk" style="width:45%;height:12px"></i><i class="sk" style="width:70%"></i><i class="sk" style="width:85%"></i></div></div><div class="skrow"><i class="sk" style="width:32px;height:32px"></i><div><i class="sk" style="width:60%;height:12px"></i><i class="sk" style="width:65%"></i><i class="sk" style="width:80%"></i></div></div><div class="skrow"><i class="sk" style="width:32px;height:32px"></i><div><i class="sk" style="width:50%;height:12px"></i><i class="sk" style="width:72%"></i><i class="sk" style="width:88%"></i></div></div></div>
+<div class="pager"><button id="prev" class="ib" aria-label="Previous page" title="Previous page"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="count"></span><button id="next" class="ib" aria-label="Next page" title="Next page"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></section>
+<section id="conv" class="card" aria-label="Conversation" tabindex="-1"><div class="empty"><b>No conversation open</b>Pick one from the list to read the chat, take over, or book a slot.</div></section><section id="side" class="card" aria-label="Shipment"><div class="empty"><b>Shipment details</b>The AWB, address, TMS writes and timeline show here.</div></section></div></div>
+<dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgb"><form method="dialog"><h2 id="dlgt"></h2><p id="dlgb"></p><div class="acts"><button value="" autofocus>Cancel</button><button id="dlgok" class="dd" value="ok"></button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="trdlg" class="pop" aria-labelledby="trdlgt"><div class="pk-bar"><div><p class="eb">For the desk only</p><h2 id="trdlgt">Translation</h2></div><button class="px" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div id="trpanel" class="pop-body"><label>Translate into <select id="trto"><option value="en">English</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="bn">Bengali</option><option value="mr">Marathi</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="gu">Gujarati</option><option value="ml">Malayalam</option><option value="pa">Punjabi</option></select></label><label><input type="checkbox" id="trauto"> Translate every chat automatically, new messages included</label><label><input type="checkbox" id="trreply"> When I reply, translate my message into the customer's language first, for me to check</label><div id="trpacks" hidden></div><span id="treng" class="dim"></span></div></dialog>
+<dialog id="moredlg" class="pop wide" aria-labelledby="moredlgt"><div class="pk-bar"><div><p class="eb">Pilot</p><h2 id="moredlgt">More metrics</h2></div><button class="px" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div id="more" class="pop-body"></div></dialog>
+<dialog id="acctdlg" class="pop wide acct" aria-labelledby="acctdlgt"><div class="pk-bar"><div><p class="eb">Signed in</p><h2 id="acctdlgt">Your account</h2></div><button class="px" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+<div id="acct" class="pop-body">
+ <div class="ahead"><span class="mav lg" id="aav" aria-hidden="true"></span><div class="aid"><b id="aname"></b><small id="aemail"></small></div>
+  <dl class="ainfo"><div><dt>Member since</dt><dd id="isince"></dd></div><div><dt>Previous sign-in</dt><dd id="iprev"></dd></div><div><dt>Password changed</dt><dd id="ipw"></dd></div><div><dt>This session ends</dt><dd id="iends"></dd></div></dl></div>
+ <div class="acols">
+  <form id="pform" class="asec" novalidate><h3>Profile</h3><p class="dim">Your name shows on what you do on the desk.</p>
+   <label for="pn">Full name</label><input id="pn" autocomplete="name" maxlength="80">
+   <label for="pe">Work email</label><input id="pe" type="email" autocomplete="username" maxlength="200" spellcheck="false">
+   <div id="pcf" hidden><label for="pc">Current password <span class="hint">needed to change your email</span></label><input id="pc" type="password" autocomplete="current-password" maxlength="200"></div>
+   <div class="arow"><span id="pmsg" class="amsg" role="status"></span><button id="psave" class="p">Save changes</button></div></form>
+  <form id="wform" class="asec" novalidate><h3>Password</h3><p class="dim">Changing it signs you out on every other computer.</p>
+   <label for="wc">Current password</label><input id="wc" type="password" autocomplete="current-password" maxlength="200">
+   <label for="wn">New password <span class="hint">at least 8 characters</span></label><input id="wn" type="password" autocomplete="new-password" maxlength="200">
+   <label for="wn2">Confirm new password</label><input id="wn2" type="password" autocomplete="new-password" maxlength="200">
+   <div class="arow"><span id="wmsg" class="amsg" role="status"></span><button id="wsave" class="p">Change password</button></div></form>
+ </div>
+ <div class="afoot"><p class="dim">Signed in on a computer you no longer use? <button type="button" id="outall" class="lk">Sign out everywhere</button></p><button type="button" id="out"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 2.5H3.75A1.25 1.25 0 0 0 2.5 3.75v8.5c0 .69.56 1.25 1.25 1.25H6M10.5 11l3-3-3-3M13.5 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sign out</span></button></div>
+</div></dialog>
+<dialog id="demodlg" class="pop" aria-labelledby="demodlgt"><div class="pk-bar"><div><p class="eb">TMS sandbox</p><h2 id="demodlgt">Demo tools</h2></div><button class="px" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div id="demopanel" class="pop-body"><p class="dim">Creates simulated NDRs in the TMS sandbox. They are labelled Demo everywhere.</p><label>Failure reason <select id="dr" aria-label="Failure reason"><option value="CUSTOMER_NOT_REACHABLE">Not reachable</option><option value="ADDRESS_ISSUE">Address issue</option><option value="FUTURE_DELIVERY_REQUESTED">Later delivery</option><option value="CUSTOMER_REFUSED">Refused</option><option value="COD_NOT_READY">Cash not ready</option></select></label><label>Customer language <select id="dl" aria-label="Language"><option value="en">English</option><option value="hi">Hindi</option><option value="ta">Tamil</option></select></label><div class="acts"><button id="dn" class="p">New demo NDR</button><button id="ds">Simulate 10 customers</button></div></div></dialog>
+<dialog id="peek" aria-labelledby="peekt"><div class="pk-bar"><div><p class="eb" id="peeke"></p><h2 id="peekt"></h2></div><button id="peektr" type="button" hidden aria-pressed="false"></button><a id="peeknew" class="link" target="_blank" rel="noopener">Open in new tab</a><button id="peekx" autofocus aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="pk-body"><aside id="peekp" aria-label="Customer profile"></aside><iframe id="peekf" allow="microphone; autoplay"></iframe></div></dialog>
+<script>
+const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},R={CUSTOMER_NOT_REACHABLE:'Not reachable',ADDRESS_ISSUE:'Address issue',FUTURE_DELIVERY_REQUESTED:'Later delivery',CUSTOMER_REFUSED:'Refused',COD_NOT_READY:'Cash not ready'},
+S={waiting:'Waiting for customer',confirming:'Waiting for yes',ops:'Needs desk',resolved:'Resolved',closed:'Closed',opted_out:'Opted out'},O={reattempt:'Re-attempt booked',address_update:'Address fixed',prepaid:'Switched to prepaid',rto:'Return confirmed',opt_out:'Opted out',closed_politely:'Closed politely',no_reply:'No reply',needs_desk:'Needs desk',in_progress:'In progress',superseded:'Restarted'},L={en:'English',hi:'Hindi',hinglish:'Hinglish',ta:'Tamil'},
+A={reattempt:'Re-attempt',address:'Address update',prepaid:'Switch to prepaid',rto:'Return to seller',opt_out:'Opt-out'},W={done:['Written','ok'],pending:['Waiting for the TMS','warn'],failed:['Rejected','bad'],superseded:['Replaced','']},RESCUED=['reattempt','address_update','prepaid'],
+HUES=['#CF3897','#0D74CE','#218358','#6550B9','#CC4E00','#0D8574'];
+let sel=null,off=0,seen='',draft='',mSig='',qs=false,shown={id:null,max:0};const SLOT_T={morning:'Morning, 9 am–12 pm',afternoon:'Afternoon, 12–4 pm',evening:'Evening, 4–8 pm'},slotT=k=>SLOT_T[k]||(k?nice(k):''),nice=k=>k.toLowerCase().replaceAll('_',' ').replace(/^./,c=>c.toUpperCase()).replace(/\b(tms|rto|ndr)\b/gi,c=>c.toUpperCase()),time=s=>s?new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}):'';
+const tone=r=>r.takeover?'acc':r.status==='ops'?'warn':r.status==='resolved'&&RESCUED.includes(r.outcome)?'ok':'';
+const sk=(w,h=10)=>el('i',{className:'sk',style:`width:${w};height:${h}px`});
+const avatar=n=>{const s=(n||'?').trim(),i=s.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();let h=0;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;const a=el('span',{className:'av',textContent:i,style:'background:'+HUES[h%HUES.length]});a.setAttribute('aria-hidden','true');return a};
+const sec=(eb,...kids)=>el('div',{className:'sec'},el('p',{className:'eb',textContent:eb}),...kids);
+let tk;function toast(msg,kind=''){const t=$('toast');t.textContent=msg;t.className='show '+kind;clearTimeout(tk);tk=setTimeout(()=>t.className=kind,6000)}
+// The customer's chat or call, in a panel over the console. Ctrl/Shift-click on "Customer view" still opens a new tab.
+const peek=$('peek'),pf=$('peekf');
+let cur=null,peekId=null,tmsRec={};const peekKind=url=>url.startsWith('/call/')?'Voice call':peek.classList.contains('wide')?'Customer profile and chat':'Customer view';
+function peekLabel(){let p='';try{p=pf.contentWindow.location.pathname+pf.contentWindow.location.search}catch{}const call=p.startsWith('/call/');if(p&&p!=='blank')$('peeke').textContent=peekKind(p);pf.title=(call?'Voice call with ':'Chat with ')+$('peekt').textContent;$('peeknew').href=p&&p!=='blank'?p:$('peeknew').href}
+// Customer view: the full profile on the left, the live chat on the right. The voice call stays a narrow window.
+function openPeek(url,name,id){if(!peek.open)peekFrom=fkey(document.activeElement);const wide=!!id&&url.startsWith('/chat/');peek.classList.toggle('wide',wide);peekId=wide?id:null;pk.on=wide&&convOn(id);peekTrButton();if(wide&&cur?.conversation.id===id){profile(cur);loadTms(id,true)}else $('peekp').replaceChildren();$('peekt').textContent=name;$('peeknew').href=url;$('peeke').textContent=peekKind(url);pf.src=url;if(!peek.open)peek.showModal()}
+pf.addEventListener('load',()=>{peekLabel();peekWatch();try{pf.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')peek.close()})}catch{}});
+let peekFrom=null;
+// Translate the customer's chat inside the profile window, for the desk only: the customer's page itself is not changed.
+const pk={on:false,obs:null,raf:0};
+function peekMsgs(){return peekId&&tr.cid===peekId?tr.msgs:[]}
+function peekTrButton(){const b=$('peektr'),list=peekMsgs(),show=!!peekId&&list.some(needs);b.hidden=!show;if(!show)return;
+ const from=[...new Set(list.filter(needs).map(m=>TL[base(m.lang)]||SRC[m.lang]))].join(', ');
+ b.textContent=pk.on?'Show original':'Translate to '+TL[tr.to];b.setAttribute('aria-pressed',pk.on);
+ b.title=pk.on?'Show the messages as the customer sees them':`Translate this chat from ${from} into ${TL[tr.to]} for you to read. The customer is not told.`;
+ const f=list.find(m=>needs(m)&&!roman(m.lang));if(f)b.setAttribute('data-pack',base(f.lang)+'>'+tr.to);else b.removeAttribute('data-pack')}
+$('peektr').onclick=()=>{pk.on=!pk.on;peekTrButton();peekPaint();if(pk.on)ensure(peekMsgs(),false,true)};
+function peekDoc(){try{const d=pf.contentDocument;return d&&d.getElementById('log')?d:null}catch{return null}}
+function peekWatch(){pk.obs?.disconnect();pk.obs=null;const d=peekDoc();if(!d)return;
+ if(!d.getElementById('trstyle')){const st=d.createElement('style');st.id='trstyle';st.textContent='.m .trn{display:block;text-align:left;font-size:11.5px;font-style:italic;opacity:.75;margin:6px 0 0}.m .trn.bad{font-style:normal}';d.head.append(st)}
+ pk.obs=new MutationObserver(()=>{if(pk.on){peekPaint();ensure(peekMsgs(),false,true)}});pk.obs.observe(d.getElementById('log'),{childList:true});
+ if(pk.on){peekPaint();ensure(peekMsgs(),false,true)}}
+function peekPaint(){cancelAnimationFrame(pk.raf);pk.raf=requestAnimationFrame(()=>{const d=peekDoc();if(!d)return;const byId=new Map(peekMsgs().map(m=>[String(m.id),m]));
+ for(const b of d.querySelectorAll('.m[data-id]')){const tx=b.querySelector('.tx');if(!tx)continue;b.querySelector('.trn')?.remove();
+  if(!b._orig)b._orig=[...tx.childNodes].map(n=>n.cloneNode(true));const m=byId.get(b.dataset.id),restore=()=>{if(b._tr){tx.replaceChildren(...b._orig.map(n=>n.cloneNode(true)));b._tr=false}};
+  if(!pk.on||!m||!needs(m)){restore();continue}
+  const v=tr.cache.get(m.id+':'+tr.to),note=(t,bad)=>{const n=d.createElement('small');n.className='trn'+(bad?' bad':'');n.textContent=t;tx.after(n)};
+  if(v?.text!=null){tx.textContent=v.text;b._tr=true;note(v.engine==='rules'?'What the agent understood, in English':v.engine==='desk'?'What you wrote, before it was translated':'Translated from '+(SRC[v.source||m.lang]||SRC[m.lang]||'the original'))}
+  else{restore();const p=base(m.lang)+'>'+tr.to;note(v?.fail?'Not translated: '+v.fail:tr.dev[p]?'Getting '+TL[base(m.lang)]+' ready on this computer, first time only…':'Translating…',!!v?.fail)}}})}
+peek.addEventListener('close',()=>{pk.on=false;pk.obs?.disconnect();pk.obs=null;$('peektr').hidden=true});
+peek.addEventListener('close',()=>{setTimeout(()=>{if(document.activeElement===document.body)refocus(peekFrom)});peekId=null;try{pf.contentWindow.speechSynthesis.cancel()}catch{}pf.src='about:blank'});
+peek.addEventListener('click',e=>{if(e.target===peek)peek.close()});$('peekx').onclick=()=>peek.close();
+function ask(title,body,ok){const d=$('dlg');$('dlgt').textContent=title;$('dlgb').textContent=body;$('dlgok').textContent=ok;d.returnValue='';d.showModal();return new Promise(res=>d.addEventListener('close',()=>res(d.returnValue==='ok'),{once:true}))}
+async function api(p,b){const r=await fetch('/api/ops/'+p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(r.status===401&&!/^(login|signup|forgot|reset)/.test(p)){$('app').hidden=true;$('login').hidden=false;throw Error('Please sign in')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:'That did not work');return j}
+let mode='in',resetToken='';
+const MODES={in:{eb:'Welcome back',h:'Sign in to the NDR desk',lead:'Use your own email and password. Every action you take on the desk carries your name.',go:'Sign in',busy:'Signing in…',ac:'current-password',pl:'Password'},
+ up:{eb:'New to the desk',h:'Create your desk account',lead:'Your name shows on what you do: taking over a chat, handing it back, placing a call.',go:'Create account',busy:'Creating your account…',ac:'new-password',pl:'Password'},
+ fg:{eb:'Forgot password',h:'Reset your password',lead:'Enter the email you sign in with. We will send a link to choose a new password.',go:'Send reset link',busy:'Sending…'},
+ sent:{eb:'Link sent',h:'Check your email',lead:''},
+ rs:{eb:'Reset password',h:'Choose a new password',lead:'',go:'Save and sign in',busy:'Saving…',ac:'new-password',pl:'New password'}};
+function setMode(m,focus=true){mode=m;const M=MODES[m];$('login').dataset.mode=m;$('tin').setAttribute('aria-selected',m==='in');$('tup').setAttribute('aria-selected',m==='up');
+ $('leb').textContent=M.eb;$('lh').textContent=M.h;if(M.lead)$('llead').textContent=M.lead;$('lgo').textContent=M.go||'';if(M.ac)$('pw').autocomplete=M.ac;if(M.pl)$('pwl').textContent=M.pl;$('lerr').textContent='';
+ if(m!=='rs'&&resetToken){resetToken='';history.replaceState(null,'',location.pathname+location.search)}
+ if(focus)({up:$('nm'),fg:$('em'),rs:$('pw'),sent:document.querySelector('#login [data-m=sent][data-go]')}[m]||($('em').value?$('pw'):$('em'))).focus()}
+let codeNeeded=true;const codeInfo=()=>fetch('/api/ops/signup-info').then(r=>r.json()).then(j=>{codeNeeded=j.code_needed;$('codef').style.display=codeNeeded?'':'none'}).catch(()=>{});codeInfo();
+document.querySelectorAll('#login [data-go]').forEach(x=>x.onclick=()=>{if(x.dataset.go==='up')codeInfo();setMode(x.dataset.go)});setMode('in',false);
+addEventListener('hashchange',()=>{if(/(^|[#&])reset=/.test(location.hash)){clearInterval(timer);openReset()}});
+async function openReset(){const t=new URLSearchParams(location.hash.slice(1)).get('reset');if(!t)return false;resetToken=t;
+ $('app').hidden=true;$('login').hidden=false;setMode('rs');$('llead').textContent='Checking your link…';$('pw').value=$('pw2').value='';
+ try{const u=await api('reset/check',{token:t});$('llead').textContent=`For ${u.email}. Use at least 8 characters. Signing in with the old password stops working, and you are signed out everywhere else.`}
+ catch(x){resetToken='';history.replaceState(null,'',location.pathname+location.search);setMode('fg');$('lerr').textContent=x.message}return true}
+$('login').onsubmit=async e=>{e.preventDefault();const b=$('lgo');if(b.disabled||mode==='sent')return;const em=$('em').value.trim(),pw=$('pw').value,M=MODES[mode];
+ const need=mode==='up'&&!$('nm').value.trim()?['nm','Enter your name.']:mode!=='rs'&&!em?['em','Enter your work email.']:mode!=='fg'&&!pw?['pw',mode==='rs'?'Enter a new password.':'Enter your password.']
+  :(mode==='up'||mode==='rs')&&pw.length<8?['pw','Use a password of at least 8 characters.']:mode==='rs'&&pw!==$('pw2').value?['pw2','The two passwords are different. Type the same one twice.']
+  :mode==='up'&&codeNeeded&&!$('code').value?['code','Enter the team access code.']:null;
+ if(need){$('lerr').textContent=need[1];$(need[0]).focus();return}
+ b.disabled=true;b.innerHTML=`<span class="spin" aria-hidden="true"></span>${M.busy}`;$('lerr').textContent='';
+ try{if(mode==='fg'){const r=await api('forgot',{email:em});setMode('sent');$('lh').textContent=r.emailed?'Check your email':'Check the server log';
+   $('llead').textContent=r.emailed?`If ${em} has a desk account, a link to reset the password is on its way. It works once, for ${r.minutes} minutes. Not there in a minute? Look in spam.`
+    :`Email is not set up on this server yet, so if ${em} has a desk account, the reset link was written to the server's log. Ask whoever runs the server for it. It works once, for ${r.minutes} minutes.`;return}
+  if(mode==='rs'){await api('reset',{token:resetToken,password:pw});resetToken='';history.replaceState(null,'',location.pathname+location.search);$('pw2').value=''}
+  else await api(mode==='up'?'signup':'login',mode==='up'?{name:$('nm').value,email:em,password:pw,code:$('code').value}:{email:em,password:pw});
+  $('pw').value='';$('code').value='';hidePw();await boot();if(!$('app').hidden&&M===MODES.rs)toast('Password changed. You are signed in.')}
+ catch(x){$('lerr').textContent=x.message;if(/expired|already used/.test(x.message)){setMode('fg');$('lerr').textContent=x.message}else if(/code/.test(x.message))$('code').select();else if(/already/.test(x.message))$('em').focus();else $('pw').select()}
+ finally{b.disabled=false;b.textContent=MODES[mode].go||''}};
+const hidePw=()=>{$('pw').type='password';$('eye').setAttribute('aria-pressed',false);$('eye').setAttribute('aria-label','Show password');$('eye').title='Show password'};
+$('pw').addEventListener('input',()=>{if($('lerr').textContent)$('lerr').textContent=''});
+$('eye').onclick=()=>{const on=$('pw').type==='password';$('pw').type=on?'text':'password';const l=on?'Hide password':'Show password';$('eye').setAttribute('aria-pressed',on);$('eye').setAttribute('aria-label',l);$('eye').title=l;$('pw').focus()};
+for(const ev of['keydown','keyup'])$('pw').addEventListener(ev,e=>{if(e.getModifierState)$('caps').hidden=!e.getModifierState('CapsLock')});$('pw').addEventListener('blur',()=>$('caps').hidden=true);
+
+function quietChip(q){const c=$('quiet');c.hidden=!q.on;if(!q.on)return;const until=q.until&&new Date(q.until).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'});
+ c.className='tag '+(q.active?'warn':'');c.innerHTML='<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.6 9.6A6 6 0 0 1 6.4 2.4a6 6 0 1 0 7.2 7.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';c.append(q.active?`Quiet hours until ${until}`:`Quiet hours ${q.window.replace(/\s*IST$/,'')}`);c.insertAdjacentHTML('beforeend','<svg class="flag" width="16" height="11" viewBox="0 0 15 10" role="img" aria-label="India"><clipPath id="fr"><rect width="15" height="10" rx="1.6"/></clipPath><g clip-path="url(#fr)"><rect width="15" height="10" fill="#fff"/><rect width="15" height="3.34" fill="#FF9933"/><rect y="6.66" width="15" height="3.34" fill="#138808"/><circle cx="7.5" cy="5" r="1.25" fill="none" stroke="#000080" stroke-width=".45"/><circle cx="7.5" cy="5" r=".3" fill="#000080"/></g><rect x=".25" y=".25" width="14.5" height="9.5" rx="1.4" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".5"/></svg>');c.append('IST');
+ c.tabIndex=0;c.title='Times are India Standard Time (IST). During quiet hours, first messages, reminders and voice calls wait until the window ends. Customers who write in still get an answer.';c.setAttribute('aria-label',c.textContent+'. '+c.title)}
+// Numbers update in place, so the figures never flash on the 4-second refresh.
+function kpis(items){const k=$('kpi');if(k.dataset.ready!=='1'){k.replaceChildren(...items.map(([v,l])=>el('div',{className:'kc'},el('span',{textContent:l}),el('b',{textContent:v}))));k.dataset.ready='1'}
+ items.forEach(([v,,c],i)=>{const d=k.children[i],b=d.querySelector('b');if(b.textContent!==String(v))b.textContent=v;d.className='kc'+(c?' '+c:'')})}
+async function metrics(){const m=await api('metrics?source='+$('src').value),sig=JSON.stringify(m);$('demo').hidden=!m.flags.demo;trEngine(m.flags.translate);if(!m.flags.demo&&$('demodlg').open)$('demodlg').close();
+ if(m.flags.quiet){quietChip(m.flags.quiet);if(qs!==m.flags.quiet.active){qs=m.flags.quiet.active;seen=''}}if(sig===mSig)return;mSig=sig;const p=v=>v==null?'–':v+'%';
+ kpis([[m.contacted,'Contacted'],[p(m.replied_pct),'Replied'],[p(m.resolved_pct),'Resolved'],[m.rescued+' ('+p(m.rescued_pct)+')','Rescued'],[m.median_minutes_to_resolve==null?'–':m.median_minutes_to_resolve+' min','Median time to resolve'],[m.needs_desk,'Needs desk',m.needs_desk?'warn':''],[m.cost_per_rescued_inr==null?'–':'₹'+m.cost_per_rescued_inr,'Cost per rescue (est.)']]);
+ const T=(h,c,r)=>el('div',{},el('p',{className:'eb',textContent:h}),el('table',{},el('tr',{},...c.map(x=>el('th',{textContent:x}))),...r.map(x=>el('tr',{},...x.map(y=>el('td',{textContent:y??'–'}))))));
+ $('more').replaceChildren(T('Outcomes',['Outcome','Shipments'],Object.entries(m.outcomes).map(([k,v])=>[O[k]||k,v])),T('By reason',['Reason','Contacted','Rescued','Return'],m.by_reason.map(g=>[R[g.name]||g.name,g.contacted,p(g.rescued_pct),g.rto])),T('By brand',['Brand','Contacted','Rescued','Return'],m.by_brand.map(g=>[g.name,g.contacted,p(g.rescued_pct),g.rto])),
+ T('System',['Measure','Value'],[['Contacted within 30 min of failure',p(m.contacted_within_30_min_pct)],['TMS calls',m.tms.requests],['Retries',m.tms.retries],['Lost answers recovered',m.tms.replays],['Writes done',m.writes.done||0],['Writes waiting for the TMS',m.writes.pending||0],['LLM calls',m.llm_calls],['Assumed cost per paid message','₹'+m.wa_template_inr]]),el('p',{className:'dim',textContent:'Rescued means the customer agreed to a fix and the TMS has it. It does not mean delivered yet.'}));
+ const ip=$('info');ip.className=m.flags.last_poll||m.flags.poller?'':'off';ip.title=m.flags.last_poll?'Last TMS poll: '+time(m.flags.last_poll):'';ip.textContent=m.flags.last_poll?'Synced '+new Date(m.flags.last_poll).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}):m.flags.poller?'Polling':'Poller off'}
+
+// Rows are kept and reused while their data is unchanged, so hover, focus and scroll stay put between refreshes.
+const cache=new Map(),none=el('div',{className:'empty'},el('b',{textContent:'No conversations match'}),'Try clearing a filter or the search.');
+function row(r){const sig=JSON.stringify(r),hit=cache.get(r.id);if(hit&&hit.sig===sig)return hit.x;
+ const x=el('button',{className:'row',onclick:()=>open_(r.id)},avatar(r.name||r.awb),el('div',{className:'rc'},el('div',{className:'a'},el('b',{textContent:r.name||r.awb}),(t=>el('span',{className:'tag '+tone(r),title:t,textContent:({'Waiting for customer':'Waiting','Waiting for yes':'Confirming','Re-attempt booked':'Booked','Return confirmed':'Returning','Switched to prepaid':'Prepaid'})[t]||t}))(r.takeover?'Taken over':r.status==='resolved'?O[r.outcome]||'Resolved':S[r.status])),el('div',{className:'meta',textContent:`${r.awb} · ${r.brand} · ${R[r.reason]||r.reason}`}),r.needs_ops?el('div',{className:'why',textContent:nice(r.needs_ops)}):null,el('div',{className:'l',textContent:(r.last_sender==='customer'?'Customer: ':'')+(r.last_text||'Not contacted')})));
+ x.dataset.id=r.id;cache.set(r.id,{sig,x});return x}
+async function list(){const u=new URLSearchParams({limit:50,offset:off,source:$('src').value,q:$('q').value.trim()});for(const k of['status','reason','brand','lang'])u.set(k,$(k).value);const j=await api('conversations?'+u);
+ const b=$('brand').value;if($('brand').options.length!==j.brands.length+1)$('brand').replaceChildren(el('option',{value:'',textContent:'Any brand'}),...j.brands.map(x=>el('option',{value:x,textContent:x,selected:x===b})));
+ const ids=new Set(j.rows.map(r=>r.id));for(const id of cache.keys())if(!ids.has(id))cache.delete(id);
+ const nodes=j.rows.length?j.rows.map(row):[none],box=$('list');
+ // The open conversation stays visible at the top even when the filters or the page do not include it.
+ if(sel&&!ids.has(sel)&&cur?.conversation.id===sel){const c=cur.conversation,last=cur.messages.at(-1),p=row({...c,last_sender:last?.sender,last_text:last?.text});
+  if(!p.querySelector('.pinl'))p.querySelector('.rc').prepend(el('div',{className:'pinl',textContent:'Open now · not in this list'}));p.classList.add('pin');cache.delete(c.id);if(!j.rows.length)nodes.length=0;nodes.unshift(p)}for(const x of nodes)if(x.dataset.id)x.setAttribute('aria-current',x.dataset.id===sel);
+ if(!(box.children.length===nodes.length&&nodes.every((n,i)=>box.children[i]===n))){const foc=document.activeElement?.dataset?.id;box.replaceChildren(...nodes);box.removeAttribute('aria-busy');if(foc)box.querySelector(`[data-id="${foc}"]`)?.focus({preventScroll:true})}
+ const rows=[...box.querySelectorAll('.row')];rows.forEach(r=>r.tabIndex=-1);(rows.find(r=>r.getAttribute('aria-current')==='true')||rows[0])&&((rows.find(r=>r.getAttribute('aria-current')==='true')||rows[0]).tabIndex=0);
+ $('count').textContent=j.total?`${off+1}–${off+j.rows.length} of ${j.total}`:'Nothing matches';$('count').title=j.queued?`${j.queued} new NDRs are queued to be contacted (all data)`:'';$('prev').disabled=!off;$('next').disabled=off+50>=j.total}
+// Errors stay until the next action, even when the 4-second refresh redraws the conversation.
+let errState=null;
+function showErr(msg,action){errState={id:sel,msg,action};paintErr()}
+function paintErr(){const e=$('err');if(!e)return;if(!errState||errState.id!==sel){e.replaceChildren();return}
+ e.replaceChildren(errState.msg,...(errState.action?[' ',el('button',{className:'tl',type:'button',textContent:errState.action[0],onclick:errState.action[1]})]:[]))}
+async function act(f){try{const r=await f();errState=null;paintErr();seen='';await detail();list();metrics();return r}catch(x){$('err')?showErr(x.message):toast(x.message,'bad')}}
+// Redraws replace buttons; these keys put keyboard focus back on the same control afterwards.
+const fkey=e=>{if(!e||e===document.body||!e.closest?.('#conv,#side'))return null;if(e.dataset.fk)return e.dataset.fk;const m=e.closest('[data-mid]');
+ return e.tagName+':'+(e.getAttribute('aria-label')||e.textContent.trim().slice(0,40))+(m?':'+m.dataset.mid:'')};
+function refocus(k){if(!k)return false;for(const x of document.querySelectorAll('#conv [data-fk],#side [data-fk],#conv button,#conv select,#side button,#side select'))if(fkey(x)===k&&!x.disabled){x.focus({preventScroll:true});return true}return false}
+const dayName=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),
+ fk=(x,k)=>{if(x)x.dataset.fk=k;return x};
+function open_(id){if(id!==sel){$('conv').replaceChildren(el('div',{className:'skc',ariaBusy:'true'},...[0,1,2,3].map(i=>el('div',{className:'skm'+(i%2?' r':'')},sk('100%',12),sk('60%')))));$('side').replaceChildren(el('div',{className:'sks'},sk('30%',8),sk('55%',16),sk('85%'),sk('70%'),sk('40%')))}
+ sel=id;seen='';draft='';detail().then(()=>{list();if(matchMedia('(max-width:1000px)').matches)$('conv').scrollIntoView({behavior:'smooth',block:'start'})});for(const r of document.querySelectorAll('.row'))r.setAttribute('aria-current',r.dataset.id===id)}
+// Translation is for the desk to read. The customer never sees it, and nothing translated is ever sent.
+// Engines: Claude on the server when it has a key; otherwise Chrome's on-device translator for Hindi and Tamil script,
+// and for romanised Hindi or Tamil, what the agent's rules understood (labelled as such, it is not a translation).
+// Speed: ready language packs load with the page, an open chat is translated quietly in the background (free engines only),
+// messages translate in parallel, and results are kept in this browser, so a click shows the translation at once.
+const TL={en:'English',hi:'Hindi',ta:'Tamil',bn:'Bengali',mr:'Marathi',te:'Telugu',kn:'Kannada',gu:'Gujarati',ml:'Malayalam',pa:'Punjabi'},
+SRC={en:'English',hi:'Hindi',hinglish:'Hindi (romanised)',ta:'Tamil','ta-latn':'Tamil (romanised)'};
+const trConv=(()=>{try{return JSON.parse(localStorage.getItem('tr.conv')||'{}')}catch{return{}}})();
+const tr={to:TL[localStorage.getItem('tr.to')]?localStorage.getItem('tr.to'):'en',auto:localStorage.getItem('tr.auto')==='1',engine:'',conv:trConv,show:{},cache:new Map(),busy:new Set(),dev:{},prog:{},cid:null,msgs:[],reply:localStorage.getItem('tr.reply')!=='0',rl:{},sent:new Map()};
+const base=l=>({hinglish:'hi','ta-latn':'ta'})[l]||l,roman=l=>l==='hinglish'||l==='ta-latn',needs=m=>!!m.lang&&base(m.lang)!==tr.to,
+ convOn=cid=>tr.conv[cid]??tr.auto,isOn=m=>needs(m)&&(tr.show[m.id]??convOn(tr.cid)),tkey=m=>m.id+':'+tr.to,
+ pairs=()=>['hi','ta','en'].filter(f=>f!==tr.to).flatMap(f=>[[f,tr.to],[tr.to,f]]),store=()=>'tr.cache.'+tr.engine;
+function trLoad(){tr.cache=new Map();try{for(const[k,v]of Object.entries(JSON.parse(localStorage.getItem(store())||'{}')))tr.cache.set(k,{text:v[0],source:v[1],engine:v[2]})}catch{}}
+let saveT;function trSave(){clearTimeout(saveT);saveT=setTimeout(()=>{const keep=[...tr.cache].filter(([,v])=>v.text!=null).slice(-600);
+ try{localStorage.setItem(store(),JSON.stringify(Object.fromEntries(keep.map(([k,v])=>[k,[v.text,v.source,v.engine]]))))}catch{}},500)}
+function trLabel(){const t=tr.auto?'Auto-translate: '+TL[tr.to]:'Translation',b=$('tbtn');b.querySelector('span').textContent=t;b.title=t;b.classList.toggle('on',!!tr.auto)}
+function trEngine(e){e=e||'rules';if(e===tr.engine)return;tr.engine=e;trLoad();
+ $('treng').textContent=e==='claude'?'Claude translates on the server. Names, phone numbers and address words are hidden before the text leaves. Customers never see a translation.'
+  :'Chrome translates Hindi and Tamil script on this computer. For romanised Hindi or Tamil, you see what the agent understood, in English. Full translation of those needs the AI connection switched on at the server. Customers never see a translation.';
+ warm();if(tr.cid){seen='';detail()}}
+// Language packs set themselves up: nobody has to press Download. Chrome fetches a pack only during a click, and only one
+// pack per click, so every ordinary click or key press on the console starts the next missing pack, the ones the open chat
+// needs first. It happens once per computer. After that a message translates in well under a second.
+tr.ready=new Set();tr.want=[];tr.none=new Set();
+function pack(from,to,click){const pair=from+'>'+to;if(tr.dev[pair])return tr.dev[pair];
+ const p=(async()=>{const a=await Translator.availability({sourceLanguage:from,targetLanguage:to});if(a==='unavailable'){tr.none.add(pair);throw Error('unavailable')}
+  if(a!=='available'&&!click)return null;
+  return Translator.create({sourceLanguage:from,targetLanguage:to,monitor(mo){mo.addEventListener('downloadprogress',e=>{tr.prog[pair]=e.loaded;packs()})}})})();
+ tr.dev[pair]=p;p.then(t=>{if(t){tr.ready.add(pair);retryPacks()}else delete tr.dev[pair];packs()},()=>{delete tr.dev[pair];packs()});packs();
+ setTimeout(()=>{if(tr.dev[pair]===p&&!tr.ready.has(pair)){delete tr.dev[pair];packs()}},240000);return p}
+const within=(p,ms,msg)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error(msg)),ms))]);
+const ai_=()=>tr.engine==='claude',device=()=>tr.engine&&tr.engine!=='claude'&&'Translator' in self,
+ wantPack=(f,t)=>{const p=f+'>'+t;if(f&&t&&f!==t&&TL[f]&&TL[t]&&!tr.ready.has(p))tr.want=[p,...tr.want.filter(x=>x!==p)]},
+ packOrder=()=>[...new Set([...tr.want,...pairs().map(([f,t])=>f+'>'+t)])].filter(p=>!tr.ready.has(p)&&!tr.dev[p]&&!tr.none.has(p)),
+ packHint=(e,f,t)=>{if(device()&&f&&t&&f!==t)e.setAttribute('data-pack',f+'>'+t);return e};
+function setupNext(e){if(!e.isTrusted||!device())return;const hint=e.target?.closest?.('[data-pack]')?.dataset.pack;if(hint)wantPack(...hint.split('>'));
+ const next=packOrder()[0];if(!next)return;tr.want=tr.want.filter(x=>x!==next);const[f,t]=next.split('>');pack(f,t,true).catch(()=>{})}
+addEventListener('pointerdown',setupNext,true);addEventListener('keydown',setupNext,true);
+async function warm(){if(device())await Promise.all(pairs().map(([f,t])=>pack(f,t,false).catch(()=>null)));packs()}
+const retryPacks=()=>{for(const[k,v]of tr.cache)if(v.gesture)tr.cache.delete(k);ensure(tr.msgs);ensure(tr.msgs,true)};
+let packN=0;async function packs(){const box=$('trpacks'),n=++packN;if(!box)return;if(!device()){box.hidden=true;return}
+ const rows=await Promise.all(pairs().map(async([f,t])=>{const pair=f+'>'+t;let st='unavailable';try{st=await Translator.availability({sourceLanguage:f,targetLanguage:t})}catch{}
+  const p=tr.prog[pair],state=tr.ready.has(pair)||st==='available'?el('span',{className:'tag ok',textContent:'Ready'}):st==='unavailable'?el('span',{className:'tag',textContent:'Not available'})
+   :tr.dev[pair]||st==='downloading'?el('span',{className:'tag warn',textContent:'Setting up'+(p!=null?` ${Math.round(p*100)}%`:'…')})
+   :packHint(el('button',{type:'button',textContent:'Set up now'}),f,t);
+  return el('li',{},el('span',{textContent:`${TL[f]} to ${TL[t]}`}),state)}));
+ if(n!==packN)return;box.hidden=false;box.replaceChildren(el('p',{className:'eb',textContent:'Languages on this computer'}),el('ul',{className:'packs'},...rows),
+  el('small',{className:'dim',textContent:'These set themselves up while you work: each click starts the next one, the languages of the open chat first. It happens once per computer.'}))}
+function trButton(id,msgs){if(!msgs.some(needs))return null;const on=convOn(id),b=el('button',{textContent:on?'Show original':'Translate',title:on?'Show the messages as they were sent':'Translate this chat into '+TL[tr.to]+' for you to read. The customer is not told.',
+ onclick:()=>{tr.conv[id]=!on;try{localStorage.setItem('tr.conv',JSON.stringify(Object.fromEntries(Object.entries(tr.conv).slice(-300))))}catch{}for(const m of msgs)delete tr.show[m.id];seen='';detail()}});b.setAttribute('aria-pressed',on);return fk(b,'tr')}
+function bubble(m,anim){const on=isOn(m),h=on?tr.cache.get(tkey(m)):null,ok=h&&h.text!=null,
+ b=el('div',{className:'m '+m.sender+(anim?' in':'')+(ok?' tx':''),lang:ok?tr.to:({hinglish:'hi-Latn','ta-latn':'ta-Latn'})[m.lang]||m.lang||''},ok?h.text:m.text,el('small',{textContent:({agent:'Agent',ops:'Desk',customer:'Customer'})[m.sender]+' · '+time(m.at)}));b.dataset.mid=m.id;
+ if(!needs(m))return b;
+ const link=(t,f)=>fk(el('button',{className:'tl',type:'button',textContent:t,onclick:f}),'tl'+m.id),orig=()=>link('Show original',()=>{tr.show[m.id]=false;repaint(m)}),row=el('div',{className:'tr'+(on?'':' off')});
+ if(!on)row.append(roman(m.lang)?link('Translate',()=>{tr.show[m.id]=true;repaint(m);ensure([m])}):packHint(link('Translate',()=>{tr.show[m.id]=true;repaint(m);ensure([m])}),m.lang,tr.to));
+ else if(ok)row.append(el('span',{textContent:h.engine==='desk'?'What you wrote, before it was translated':h.engine==='rules'?'What the agent understood. Not a word-for-word translation.':'Translated from '+(h.source||SRC[m.lang])+(h.engine==='device'?' on this device':'')}),orig());
+ else if(h&&h.gesture)row.append(packHint(el('span',{textContent:`Getting ${TL[m.lang]} ready on this computer, once. It starts with your next click.`}),m.lang,tr.to),orig());
+ else if(h)row.append(...[el('span',{textContent:h.fail}),h.retry&&link('Try again',()=>{tr.cache.delete(tkey(m));ensure([m])}),orig()].filter(Boolean));
+ else row.append(el('span',{textContent:!ai_()&&!roman(m.lang)&&!tr.ready.has(m.lang+'>'+tr.to)?`Getting ${TL[m.lang]} ready on this computer, first time only…`:'Translating…'}));
+ b.append(row);return b}
+function repaint(m){const chat=$('chat'),o=chat&&chat.querySelector(`[data-mid="${m.id}"]`);if(!o)return;const end=chat.scrollHeight-chat.scrollTop-chat.clientHeight<48,had=o.contains(document.activeElement),n=bubble(m,false);o.replaceWith(n);if(had)(n.querySelector('.tl')||$('chat')).focus?.({preventScroll:true});if(end)chat.scrollTop=chat.scrollHeight}
+// quiet: translate ahead of a click, without asking for a download. Claude costs money, so it only runs when asked,
+// and then for the whole chat in one request, so the next click is instant.
+async function ensure(list,quiet=false,force=false){const cid=tr.cid,to=tr.to,ai=tr.engine==='claude',k=m=>m.id+':'+to,free=m=>!tr.cache.has(k(m))&&!tr.busy.has(k(m));
+ if(quiet&&ai)return;let todo=list.filter(m=>(quiet||force?needs(m):isOn(m))&&free(m));if(!todo.length)return;
+ if(ai)todo=tr.msgs.filter(m=>needs(m)&&free(m));
+ todo.forEach(m=>{tr.busy.add(k(m));if(isOn(m))repaint(m)});if(pk.on)peekPaint();
+ const done=(m,v)=>{tr.busy.delete(k(m));if(quiet&&v.text==null)return;tr.cache.set(k(m),v);if(v.text!=null)trSave();if(tr.cid===cid&&tr.to===to&&isOn(m))repaint(m);if(pk.on)peekPaint()},
+  server=todo.filter(m=>ai||roman(m.lang)&&m.sender==='customer'),device=todo.filter(m=>!ai&&!roman(m.lang));
+ todo.filter(m=>!ai&&roman(m.lang)&&m.sender!=='customer').forEach(m=>done(m,{fail:'Written in English letters, so this computer cannot translate it.'}));
+ const jobs=device.map(async m=>done(m,await onDevice(m.lang,to,m.text,!quiet&&!!navigator.userActivation?.isActive)));
+ for(let i=0;i<server.length;i+=40){const part=server.slice(i,i+40);
+  if(!ai&&to!=='en'){part.forEach(m=>done(m,{fail:'Messages in English letters can only be shown in English here.'}));continue}
+  try{const r=await api(`conversations/${cid}/translate`,{target:to,ids:part.map(m=>m.id)}),got=new Map(r.items.map(x=>[x.id,x]));
+   part.forEach(m=>{const x=got.get(m.id);done(m,x?{text:x.text,source:x.source,engine:x.engine}:ai?{fail:'Could not translate this one.',retry:true}:{fail:'The agent could not read this one either.'})})}
+  catch(x){part.forEach(m=>done(m,{fail:x.message,retry:true}))}}
+ await Promise.all(jobs)}
+async function onDevice(from,to,text,click){if(!('Translator' in self))return{fail:'This browser cannot translate. Open the desk in Chrome.'};
+ try{const t=await within(pack(from,to,click),90000,'slow');if(!t){wantPack(from,to);return{gesture:true}}return{text:await t.translate(text),engine:'device',source:TL[from]}}
+ catch(e){return e.message==='unavailable'?{fail:`Chrome cannot translate ${TL[from]} to ${TL[to]} on this computer.`}:e.message==='slow'?{fail:`${TL[from]} is still being set up on this computer.`,retry:true}:{fail:'Translation on this device did not work.',retry:true}}}
+const pr=(k,v,extra)=>v==null||v===''?null:el('div',{className:'pr'},el('span',{textContent:k}),el('b',{},String(v),...(extra?[extra]:[]))),when=s=>s?time(s):null;
+function profile(d){const c=d.conversation,a=c.address||{},b=c.booked.reattempt,n=w=>d.messages.filter(m=>m.sender===w).length,t=tmsRec[c.id],
+ box=(eb,...rows)=>{rows=rows.filter(Boolean);return rows.length?sec(eb,...rows):null},
+ tms=!t?sec('From the TMS, live',el('p',{className:'dim',style:'margin:0',textContent:'Loading…'})):t.error?sec('From the TMS, live',el('p',{className:'dim',style:'margin:0 0 6px',textContent:t.error}),el('button',{className:'tl',type:'button',textContent:'Try again',onclick:()=>loadTms(c.id,true)}))
+  :box('From the TMS, live',pr('Shipment status',t.status&&nice(t.status)),pr('Payment mode',t.payment_mode&&(({cod:'Cash on delivery',COD:'Cash on delivery',prepaid:'Prepaid',PREPAID:'Prepaid'})[t.payment_mode]||nice(t.payment_mode))),pr('Next attempt',t.next_attempt&&[t.next_attempt.date&&dayName(t.next_attempt.date),t.next_attempt.slot&&slotT(t.next_attempt.slot)].filter(Boolean).join(', ')),pr('Opted out',t.opted_out?'Yes':'No'),pr('Courier events',t.timeline&&t.timeline.length));
+ const phone=pr('Phone',c.phone_masked);if(phone)phone.title='Only the last 4 digits are kept, for privacy.';
+ $('peekp').replaceChildren(...[
+  el('div',{className:'sec pf-head'},avatar(c.name||c.awb),el('div',{},el('h3',{textContent:c.name||'Unknown customer'}),el('div',{className:'dim',textContent:[c.phone_masked,L[c.lang]||c.lang,c.city].filter(Boolean).join(' · ')}),
+   el('div',{className:'tags'},...[el('span',{className:'tag '+tone(c),textContent:c.takeover?'Taken over':S[c.status]||nice(c.status)}),c.outcome&&el('span',{className:'tag',textContent:O[c.outcome]||nice(c.outcome)}),el('span',{className:'tag',textContent:({live:'Live',demo:'Demo',eval:'Test hooks'})[c.source]||c.source})].filter(Boolean)))),
+  box('Customer',pr('Name',c.name),phone,pr('Language',L[c.lang]||c.lang),pr('City',c.city)),
+  box('Delivery address',pr('Address',a.line1),pr('Landmark',a.landmark),pr('City',a.city),pr('Pincode',a.pincode)),
+  box('Order',pr('AWB',c.awb),pr('Brand',c.brand),pr('Item',c.item),pr('Cash to collect',c.cod_amount!=null?'₹'+c.cod_amount:null),pr('NDR ID',c.ndr_id)),
+  box('Failed delivery',pr('Reason',R[c.reason]||c.reason),pr('Courier remark',c.remark),pr('Attempt',c.attempt_no),pr('Attempted at',when(c.attempted_at))),
+  box('Conversation',pr('Booked',b&&`${dayName(b.date)}, ${slotT(b.slot)}`),pr('Needs desk',c.needs_ops&&nice(c.needs_ops)),pr('Desk took over',c.takeover?'Yes':'No'),pr('Messages',`${n('customer')} from customer, ${n('agent')} from agent, ${n('ops')} from desk`),
+   pr('NDR received',when(c.created_at)),pr('First message',when(c.contacted_at)),pr('Last customer reply',when(c.last_customer_at)),pr('Last agent message',when(c.last_agent_at)),pr('Reminder sent',when(c.reminded_at)),pr('Voice call asked',when(c.call_requested_at)),pr('Resolved',when(c.resolved_at))),
+  tms,
+  d.history.length?sec('Earlier conversations for this AWB',...d.history.map(h=>pr(time(h.created_at),[S[h.status]||nice(h.status),O[h.outcome]||h.outcome].filter(Boolean).join(' · ')))):null].filter(Boolean));copies($('peekp'),c.name||c.awb)}
+// Copy buttons in the profile: one per detail, one per section, and one for the whole profile.
+const CPI='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5v-.25A1.75 1.75 0 0 0 8.75 1.5h-5.5A1.75 1.75 0 0 0 1.5 3.25v5.5c0 .97.78 1.75 1.75 1.75h.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+ CPOK='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch{const t=el('textarea',{value:text});t.style.cssText='position:fixed;opacity:0';(document.querySelector('dialog[open]')||document.body).append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();return ok}}
+function copyBtn(what,get,label=''){const b=el('button',{type:'button',className:'cp',title:'Copy '+what});b.setAttribute('aria-label','Copy '+what);
+ // The button itself confirms (a tick, and "Copied" to screen readers): a toast would sit behind the open window.
+ const paint=st=>{b.innerHTML=st==='ok'?CPOK:CPI;if(label)b.append(st==='ok'?'Copied':st==='bad'?'Not copied':label);b.classList.toggle('ok',st==='ok');b.classList.toggle('bad',st==='bad');
+  const t=st==='ok'?'Copied':st==='bad'?'Could not copy. Select the text and press Ctrl+C.':'Copy '+what;b.title=t;b.setAttribute('aria-label',t)};paint();
+ b.onclick=async()=>{paint(await copyText(get())?'ok':'bad');clearTimeout(b._t);b._t=setTimeout(()=>paint(),1800)};return b}
+const rowText=r=>[r.children[0].textContent,r.querySelector('b').firstChild?.textContent??''],
+ secText=s=>[s.querySelector('.eb').textContent,...[...s.querySelectorAll('.pr')].map(r=>rowText(r).join(': '))].join('\n'),
+ lower=k=>/^[A-Z]{2}/.test(k)?k:k[0].toLowerCase()+k.slice(1);
+function copies(box,name){const secs=[...box.querySelectorAll('.sec:not(.pf-head)')].filter(s=>s.querySelector('.pr'));
+ for(const s of secs){const eb=s.querySelector('.eb'),title=eb.textContent;const hd=el('div',{className:'sechd'});eb.replaceWith(hd);hd.append(eb,copyBtn(title==='Customer'?'customer details':title.startsWith('From the TMS')?'TMS details':lower(title),()=>secText(s),'Copy'));
+  for(const r of s.querySelectorAll('.pr'))r.append(copyBtn(lower(rowText(r)[0]),()=>rowText(r)[1]))}
+ box.querySelector('.pf-head')?.append(copyBtn('all details',()=>[name,...secs.map(secText)].join('\n\n'),'Copy all'))}
+async function loadTms(id,force){if(tmsRec[id]&&!force)return;delete tmsRec[id];if(cur?.conversation.id===id)profile(cur);
+ try{tmsRec[id]=await api(`conversations/${id}/tms`)}catch(x){tmsRec[id]={error:x.message}}if(peek.open&&peekId===id&&cur?.conversation.id===id)profile(cur)}
+// Replying in the customer's language. Only what the desk wrote is translated, nothing goes out by itself,
+// and the desk reads the translation (and a translation back into its own language) before it sends it.
+const RL={...TL,hinglish:'Hinglish (English letters)','ta-latn':'Tamil in English letters'},short=l=>RL[l].split(' (')[0];
+let tp=null;
+const custLang=d=>[...d.messages].reverse().find(m=>m.sender==='customer'&&m.lang)?.lang||d.conversation.lang,
+ replyLangs=()=>Object.keys(tr.engine==='claude'?RL:TL).filter(l=>l!==tr.to),
+ defaultReply=d=>{const l=custLang(d),ok=replyLangs();return base(l)===tr.to?'':ok.includes(l)?l:ok.includes(base(l))?base(l):''};
+async function replyTranslate(id,src,target){if(tr.engine==='claude')return api(`conversations/${id}/reply-translation`,{text:src,target,source:tr.to});
+ if(!('Translator' in self))throw Error('This browser cannot translate. Open the desk in Chrome.');
+ let f;try{f=await within(pack(tr.to,target,true),20000,'slow')}catch(e){throw Error(e.message==='slow'?`${TL[target]} is still being set up on this computer. Try again in a minute, or send it as you wrote it.`:`Chrome cannot translate ${TL[tr.to]} to ${TL[target]} on this computer.`)}
+ if(!f)throw Error(`Getting ${TL[target]} ready on this computer, once. Click Translate again in a moment.`);
+ // Chrome downloads one pack per click, so the check pack (back into the desk's language) may need its own click.
+ const text=await f.translate(src),b=await pack(target,tr.to,false).catch(()=>null);return{text,back:b?await b.translate(text).catch(()=>null):null}}
+function composer(id,d){const target=tr.rl[id]??defaultReply(d),cl=custLang(d),
+ ta=el('textarea',{id:'msg',rows:2,maxLength:2000,value:draft,placeholder:target&&tr.reply?`Write in ${TL[tr.to]}. It goes out in ${short(target)} after you check it. Ctrl+Enter.`:target?`Ctrl+Enter sends it as written. Use Translate for ${short(target)}.`:'Write to the customer. Ctrl+Enter sends.'});ta.setAttribute('aria-label','Write to the customer');
+ const mine=tp&&tp.cid===id&&tp.target===target?tp:null,fresh=()=>!!mine&&mine.src===ta.value.trim(),
+  post=(text,extra={})=>act(async()=>{await api(`conversations/${id}/messages`,{text,...extra});if(extra.original)tr.sent.set(text.trim(),extra.original);ta.value=draft='';tp=null}),
+  sendOriginal=()=>ta.value.trim()&&post(ta.value),
+  sendTranslated=()=>{const t=($('tpt')?.value||'').trim();if(t&&fresh())post(t,{original:mine.src+(t!==mine.first.trim()?` [the ${short(mine.target)} was edited before sending]`:''),lang:mine.target})},
+  label=target?'Translate to '+short(target):'Translate',
+  tb=packHint(el('button',{type:'button',textContent:label,disabled:!target,title:target?'':'Pick the reply language first'}),tr.to,TL[target]&&target),
+  translate=async()=>{const src=ta.value.trim();if(!src){ta.focus();return}if(!target)return;tb.disabled=true;tb.textContent='Translating…';
+   try{const r=await replyTranslate(id,src,target);draft=ta.value;tp={cid:id,src,target,text:r.text,first:r.text,back:r.back};seen='';await detail();$('tpt')?.focus()}
+   catch(x){showErr(x.message,['Send it as I wrote it',()=>{const t=$('msg');if(t&&t.value.trim())act(async()=>{await api(`conversations/${id}/messages`,{text:t.value});t.value=draft=''})}]);tb.disabled=false;tb.textContent=label}},
+  send=()=>{if(!ta.value.trim())return;if(fresh())return sendTranslated();if(target&&tr.reply)return translate();sendOriginal()};
+ tb.onclick=translate;ta.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}};
+ const sb=el('button',{className:'send',onclick:send});sb.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M8 3L3.5 7.5M8 3l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const sbLabel=()=>{const l=fresh()?'Send in '+short(mine.target):target&&tr.reply?'Translate, then check and send':'Send';sb.setAttribute('aria-label',l);sb.title=l};sbLabel();
+ const pick=el('select',{onchange:e=>{tr.rl[id]=e.target.value;draft=ta.value;seen='';detail()}},el('option',{value:'',textContent:'As I write it'}),...replyLangs().map(l=>el('option',{value:l,textContent:RL[l]})));pick.value=target;pick.setAttribute('aria-label','Reply language');
+ const cnt=el('span',{className:'dim cnt'}),count=()=>{const n=ta.value.length;cnt.textContent=n>1700?`${n} / 2000`:'';cnt.classList.toggle('over',n>=2000)};ta.addEventListener('input',count);count();
+ const tools=el('div',{className:'rtools'},...[el('span',{className:'dim',textContent:'Reply in',title:`The customer writes ${SRC[cl]||L[cl]||cl}`}),pick,tb,
+  roman(cl)&&target===base(cl)&&tr.engine!=='claude'&&el('span',{className:'dim',textContent:`Without the AI translator, the reply is in ${TL[base(cl)]} script.`}),cnt].filter(Boolean));
+ let card=null;
+ if(mine){const tt=el('textarea',{id:'tpt',rows:2,value:mine.text,oninput:e=>{mine.text=e.target.value}});tt.setAttribute('aria-label','Your reply in '+short(mine.target));
+  tt.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();sendTranslated()}};
+  const stale=el('span',{className:'warnt',textContent:'You changed your message. Translate it again.'}),
+   go=el('button',{className:'p',type:'button',textContent:'Send in '+short(mine.target),onclick:sendTranslated});
+  const sync=()=>{const f=fresh();go.disabled=!f;stale.hidden=f;sbLabel()};
+  card=el('div',{className:'tp',role:'region'},el('div',{className:'tph'},el('p',{className:'eb',textContent:RL[mine.target]+' · read it before sending'}),el('div',{className:'tpa'},stale,go,el('button',{type:'button',textContent:`Send my ${TL[tr.to]} instead`,onclick:sendOriginal}),el('button',{className:'tl',type:'button',textContent:'Discard',onclick:()=>{draft=ta.value;tp=null;seen='';detail().then(()=>$('msg')?.focus())}}))),tt,
+   el('p',{className:'back'},el('span',{className:'dim',textContent:'Reads back as: '}),mine.text!==mine.first?el('span',{className:'dim',textContent:'(you edited it, so this check no longer applies)'}):mine.back??(tr.engine==='claude'?'–':packHint(el('button',{className:'tl',type:'button',textContent:`Show this check`,
+   onclick:e=>{e.target.textContent=`Getting ${TL[mine.target]} ready on this computer, once…`;(tr.dev[mine.target+'>'+tr.to]||pack(mine.target,tr.to,true)).then(b=>b&&b.translate(mine.text)).then(bk=>{if(bk){mine.back=bk;seen='';detail()}else e.target.textContent='Show this check'},()=>{e.target.textContent='Not ready yet. Try again in a moment.'})}}),mine.target,tr.to))),
+   );
+  card.setAttribute('aria-label','Translated reply');ta.addEventListener('input',sync);sync()}
+ else ta.addEventListener('input',sbLabel);
+ return el('div',{id:'say'},...[card,el('div',{className:'composer'},ta,el('div',{className:'cfoot'},tools,sb))].filter(Boolean))}
+async function detail(){if(!sel)return;const id=sel,d=await api('conversations/'+id);if(id!==sel)return;const sig=JSON.stringify(d);if(sig===seen)return;seen=sig;const c=d.conversation,gone=c.status==='opted_out',t=$('msg');if(t)draft=t.value;const focus=document.activeElement===t,tfocus=document.activeElement?.id==='tpt',caret=focus||tfocus?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null,fkWas=fkey(document.activeElement),oc=$('chat'),readPos=oc&&shown.id===id&&oc.scrollHeight-oc.scrollTop-oc.clientHeight>48?oc.scrollTop:null;
+ const prev=shown.id===id?shown.max:Infinity;shown={id,max:Math.max(0,...d.messages.map(m=>m.id))};
+ tr.cid=id;tr.msgs=d.messages;if(peekId===id){peekTrButton();if(pk.on){peekPaint();ensure(d.messages,false,true)}}for(const m of d.messages)if(m.sender==='ops'&&tr.sent.has(m.text.trim())&&!tr.cache.has(m.id+':'+tr.to)){tr.cache.set(m.id+':'+tr.to,{text:tr.sent.get(m.text.trim()),engine:'desk'});tr.show[m.id]??=true;trSave()}const chat=el('div',{id:'chat',role:'log',ariaLabel:'Messages'},...d.messages.map(m=>bubble(m,m.id>prev)));if(prev!==Infinity){const fresh=d.messages.filter(m=>m.id>prev&&m.sender==='customer');if(fresh.length)$('announce').textContent='New message from '+(c.name||'the customer')+': '+fresh.at(-1).text}if(!d.messages.length)chat.append(el('div',{className:'empty',textContent:'No messages yet.'}));
+ const call=gone?null:fk(el('button',{type:'button',className:'ib',disabled:qs,title:qs?'Voice call. Quiet hours: calls can be placed when they end.':'Voice call',onclick:()=>act(async()=>{if(c.call_requested_at&&!await ask('Call the customer again?',`A voice call was already placed ${time(c.call_requested_at)}.`,'Call again'))return;const r=await api(`conversations/${id}/call`,{});openPeek(r.url,c.name||c.awb)})}),'call');
+ if(call){call.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';call.setAttribute('aria-label','Voice call with '+(c.name||c.awb))}
+ // The customer's name opens their profile next to the live chat. Ctrl or Shift opens the customer's chat in a new tab.
+ const who=fk(el('button',{type:'button',className:'who',title:'Open the customer profile',onclick:e=>{const u='/chat/'+c.token+'?view=desk';if(e.ctrlKey||e.metaKey||e.shiftKey){open(u,'_blank','noopener');return}openPeek(u,c.name||c.awb,id)}},avatar(c.name||c.awb),el('div',{},el('b',{textContent:c.name||c.awb}),el('div',{className:'dim',textContent:`${L[c.lang]} · ${c.phone_masked}`}))),'who');
+ who.insertAdjacentHTML('beforeend','<svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');who.setAttribute('aria-label','Open the customer profile of '+(c.name||c.awb));
+ const bar=el('div',{className:'bar'},who,gone?el('span',{className:'tag',textContent:'Opted out. Nobody can message.'}):fk(el('button',{className:c.takeover?'':'p',textContent:c.takeover?'Return to agent':'Take over',onclick:()=>act(()=>api(`conversations/${id}/takeover?on=${!c.takeover}`,{}))}),'take'),trButton(id,d.messages),call);
+ const parts=[bar,chat,el('div',{id:'err',className:'err',role:'alert'})];
+ let book=null;if(c.takeover&&!gone){parts.push(composer(id,d));
+  const bk=c.booked||{},rto=!!bk.rto,re=bk.reattempt;
+  const day=fk(el('select',{},...d.slots.map(s=>el('option',{value:s.date,textContent:s.label}))),'day'),slot=fk(el('select',{}),'slot');day.setAttribute('aria-label','Day');slot.setAttribute('aria-label','Slot');
+  const fill=()=>slot.replaceChildren(...(d.slots.find(s=>s.date===day.value)?.slots||[]).map(s=>el('option',{value:s,textContent:slotT(s)})));day.onchange=fill;
+  if(re&&d.slots.some(s=>s.date===re.date))day.value=re.date;fill();if(re&&[...slot.options].some(o=>o.value===re.slot))slot.value=re.slot;
+  const once=(b,f)=>{b.onclick=async()=>{b.disabled=true;await act(f);b.disabled=false;if(document.activeElement===document.body)refocus(b.dataset.fk)};return b};
+  const when=()=>`${dayName(day.value)}, ${slotT(slot.value)}`,
+   bookIt=async()=>{let replace=false;
+    if(re&&day.value===re.date&&slot.value===re.slot){showErr(`Already booked for ${when()}.`);return}
+    if(rto){if(!await ask('Cancel the return and book a re-attempt?',`The return of ${c.awb} to ${c.brand} is confirmed. Booking ${when()} cancels it. The customer is told.`,'Book re-attempt'))return;replace=true}
+    else if(re){if(!await ask('Change the booking?',`From ${dayName(re.date)}, ${slotT(re.slot)} to ${when()}. The customer is told.`,'Change booking'))return;replace=true}
+    return api(`conversations/${id}/action`,{action:'reattempt',date:day.value,slot:slot.value,replace})},
+   rtoIt=async()=>await ask('Return this parcel to the seller?',`The TMS will be told to send ${c.awb} back to ${c.brand}.`+(re?` This cancels the re-attempt booked for ${dayName(re.date)}, ${slotT(re.slot)}.`:''),'Confirm return')&&api(`conversations/${id}/action`,{action:'rto'});
+  book=el('div',{className:'sec book'},el('p',{className:'eb',textContent:'Book for the customer'}),
+   ...(rto?[el('div',{className:'note warn',textContent:'Return to the seller is confirmed.'})]:re?[el('div',{className:'note ok',textContent:`Re-attempt booked: ${dayName(re.date)}, ${slotT(re.slot)}`})]:[]),
+   el('div',{className:'acts-bar'},day,slot,once(fk(el('button',{className:'p',textContent:rto?'Book a re-attempt instead':re?'Change booking':'Book re-attempt'}),'book'),bookIt),
+    rto?null:once(fk(el('button',{className:'d',textContent:'Confirm return'}),'rto'),rtoIt)))}
+ $('conv').replaceChildren(...parts);paintErr();const mineLast=d.messages.at(-1)?.sender==='ops'&&d.messages.at(-1).id>prev;chat.scrollTop=readPos!=null&&!mineLast?readPos:chat.scrollHeight;{const f=focus?$('msg'):tfocus?$('tpt'):null;if(f){f.focus({preventScroll:true});if(caret)f.setSelectionRange(...caret)}}if(!focus&&!tfocus&&fkWas)refocus(fkWas);ensure(d.messages);ensure(d.messages,true);cur=d;{const l=base(custLang(d));if(device()&&TL[l]&&l!==tr.to){if(c.takeover){wantPack(tr.to,l);wantPack(l,tr.to)}else{wantPack(l,tr.to)}}}if(peek.open&&peek.classList.contains('wide')&&peekId===id)profile(d);
+ const a=c.address,b=c.booked.reattempt,rec=tmsRec[id],tms=el('div',{className:'sec'},...(rec&&!rec.error?[el('p',{className:'eb',textContent:'TMS record'}),el('h2',{textContent:nice(rec.status),style:'margin-bottom:12px'}),el('ol',{},...(rec.timeline||[]).map(x=>el('li',{},nice(x.event),el('div',{className:'dim',textContent:x.detail||''}),el('small',{textContent:time(x.at)})))),fk(el('button',{className:'tl',type:'button',textContent:'Check again',onclick:()=>act(()=>loadTms(id,true))}),'tms')]
+  :[...(rec?.error?[el('p',{className:'dim',textContent:rec.error})]:[]),fk(el('button',{textContent:'Check TMS record',onclick:e=>{e.target.disabled=true;e.target.textContent='Checking…';act(()=>loadTms(id,true))}}),'tms')]));
+ const writes=d.writes.length?sec('TMS writes',el('ul',{className:'writes'},...d.writes.map(w=>{const[lbl,t]=W[w.status]||[nice(w.status),''];return el('li',{},el('div',{className:'a'},el('span',{textContent:A[w.action]||w.action}),el('span',{className:'tag '+t,textContent:lbl})),el('small',{textContent:[w.attempts+(w.attempts===1?' attempt':' attempts'),w.status==='failed'&&w.error?nice(w.error):null,time(w.done_at||w.created_at)].filter(Boolean).join(' · ')}))}))):null;
+ $('side').replaceChildren(...[book,sec('Shipment',el('div',{className:'kv'},el('h2',{textContent:c.awb}),el('div',{className:'kvs'},...[['Brand',c.brand],['Item',c.item],['Cash to collect',c.cod_amount?`₹${c.cod_amount}`:'Prepaid'],['Reason',R[c.reason]||c.reason],['Courier note',c.remark],['Address',[a.line1,a.landmark,a.city,a.pincode].filter(Boolean).join(', ')]].filter(([,v])=>v).map(([k,v])=>el('div',{className:'pr'},el('span',{textContent:k}),el('b',{textContent:v})))),b?el('div',{className:'note ok',textContent:`Booked ${dayName(b.date)}, ${slotT(b.slot)}`}):c.booked?.rto?el('div',{className:'note warn',textContent:'Returning to the seller'}):null,c.needs_ops?el('div',{className:'note warn',textContent:nice(c.needs_ops)}):null)),
+ writes,sec('Timeline',el('ol',{},...d.timeline.map(e=>el('li',{},nice(e.kind),e.detail?el('div',{className:'dim',textContent:e.detail.replace(/\b[A-Z][A-Z_]{4,}\b/g,k=>R[k]||nice(k)).replace(/^understood as: (.*) \((rules|claude|llm)\)$/,(_,x)=>'Understood: '+x)}):null,el('small',{textContent:time(e.at)}))))),tms].filter(Boolean))}
+const refresh=()=>Promise.all([metrics(),list(),detail()]).catch(()=>{});for(const k of['status','reason','brand','lang','src'])$(k).onchange=()=>{off=0;refresh()};let k;$('q').oninput=()=>{clearTimeout(k);k=setTimeout(()=>{off=0;list()},250)};const listTop=()=>{$('list').scrollTop=0;$('lcol').scrollTop=0};$('prev').onclick=()=>{off=Math.max(0,off-50);list().then(listTop)};$('next').onclick=()=>{off+=50;list().then(listTop)};
+// Arrow keys move through the list; Tab leaves it in one step.
+$('list').addEventListener('keydown',e=>{const rows=[...$('list').querySelectorAll('.row')],i=rows.indexOf(document.activeElement);if(i<0)return;const j={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:rows.length-1}[e.key];if(j==null)return;e.preventDefault();const r=rows[Math.max(0,Math.min(rows.length-1,j))];rows.forEach(x=>x.tabIndex=-1);r.tabIndex=0;r.focus()});
+// Translation, More metrics and Demo tools open as windows over the page, so the layout never moves.
+document.querySelectorAll('dialog.pop').forEach(d=>{d.querySelector('.px').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})});
+$('mbtn').onclick=()=>$('moredlg').showModal();
+{const tb=[...document.querySelectorAll('#theme button')],paint=()=>{const t=document.documentElement.dataset.theme||'auto';tb.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1})},
+ pick=t=>{try{t==='auto'?localStorage.removeItem('theme'):localStorage.setItem('theme',t)}catch{}document.documentElement.dataset.theme=t;paint();$('announce').textContent=(t==='auto'?'Theme: automatic, follows this computer':`Theme: ${t}`)};
+ tb.forEach((b,i)=>{b.onclick=()=>pick(b.dataset.t);b.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const n=tb[(i+d+tb.length)%tb.length];n.focus();pick(n.dataset.t)}});
+ addEventListener('storage',e=>{if(e.key==='theme')paint()});paint()}
+$('out').onclick=async()=>{try{await api('logout',{})}catch{}toLogin()};
+$('tbtn').onclick=()=>{packs();$('trdlg').showModal()};
+$('trto').value=tr.to;$('trauto').checked=tr.auto;$('trreply').checked=tr.reply;trLabel();
+$('trreply').onchange=e=>{tr.reply=e.target.checked;localStorage.setItem('tr.reply',tr.reply?'1':'0');seen='';detail()};
+$('trto').onchange=e=>{tr.to=e.target.value;localStorage.setItem('tr.to',tr.to);tr.show={};trLabel();warm();seen='';detail()};
+$('trauto').onchange=e=>{tr.auto=e.target.checked;localStorage.setItem('tr.auto',tr.auto?'1':'0');tr.conv={};localStorage.removeItem('tr.conv');tr.show={};trLabel();seen='';detail()};
+$('dbtn').onclick=()=>$('demodlg').showModal();
+$('dn').onclick=async()=>{const t=$('dn').textContent;$('dn').disabled=true;$('dn').textContent='Creating… this can take half a minute';try{const r=await api('demo/ndr',{reason_code:$('dr').value,language:$('dl').value});$('demodlg').close();open_(r.id);refresh()}catch(x){toast(x.message,'bad')}$('dn').disabled=false;$('dn').textContent=t};
+$('ds').onclick=async()=>{$('ds').disabled=true;try{await api('demo/simulate?count=10',{});toast('Simulating 10 customers. They appear in the list over the next few minutes.')}catch(x){toast(x.message,'bad')}setTimeout(()=>$('ds').disabled=false,60000)};
+const initials=n=>n.split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const stamp=x=>x?new Date(x).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'Not yet';
+let meNow=null;
+function showMe(u){meNow=u;$('mei').textContent=$('aav').textContent=initials(u.name);$('me').title='Your account: '+u.name;$('me').setAttribute('aria-label','Your account: '+u.name);
+ $('aname').textContent=u.name;$('aemail').textContent=u.email;$('isince').textContent=stamp(u.created_at);$('iprev').textContent=u.prev_login?stamp(u.prev_login):'This is the first';
+ $('ipw').textContent=u.pw_changed_at?stamp(u.pw_changed_at):'Never';$('iends').textContent=stamp(u.session_ends)}
+async function whoAmI(){try{showMe(await api('me'))}catch{}}
+const say=(id,t,k='')=>{$(id).textContent=t;$(id).dataset.k=k};
+const emailChanged=()=>$('pe').value.trim().toLowerCase()!==(meNow?.email||'');
+$('me').onclick=async()=>{await whoAmI();if(!meNow)return;$('pn').value=meNow.name;$('pe').value=meNow.email;for(const i of['pc','wc','wn','wn2'])$(i).value='';$('pcf').hidden=true;say('pmsg','');say('wmsg','');$('acctdlg').showModal();$('pn').focus()};
+$('pe').addEventListener('input',()=>{$('pcf').hidden=!emailChanged()});
+async function busy(btn,label,fn){if(btn.disabled)return;const t=btn.textContent;btn.disabled=true;btn.innerHTML=`<span class="spin" aria-hidden="true"></span>${label}`;try{await fn()}finally{btn.disabled=false;btn.textContent=t}}
+$('pform').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim(),email=$('pe').value.trim();
+ if(!name){say('pmsg','Enter your name.','bad');return $('pn').focus()}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){say('pmsg','Enter a valid email address.','bad');return $('pe').focus()}
+ if(emailChanged()&&!$('pc').value){say('pmsg','Enter your current password to change your email.','bad');return $('pc').focus()}
+ if(name===meNow.name&&!emailChanged()){say('pmsg','Nothing to save.');return}
+ busy($('psave'),'Saving…',async()=>{try{showMe({...meNow,...await api('me/profile',{name,email,password:$('pc').value})});$('pc').value='';$('pcf').hidden=true;say('pmsg','Saved.','ok')}
+  catch(x){say('pmsg',x.message,'bad');(/password/.test(x.message)?$('pc'):$('pe')).select?.()}})};
+$('wform').onsubmit=e=>{e.preventDefault();const cur=$('wc').value,nw=$('wn').value;
+ const need=!cur?['wc','Enter your current password.']:nw.length<8?['wn','Use a new password of at least 8 characters.']:nw!==$('wn2').value?['wn2','The new passwords are different. Type the same one twice.']:nw===cur?['wn','Choose a password different from the current one.']:null;
+ if(need){say('wmsg',need[1],'bad');return $(need[0]).focus()}
+ busy($('wsave'),'Changing…',async()=>{try{showMe(await api('me/password',{current:cur,new:nw}));for(const i of['wc','wn','wn2'])$(i).value='';say('wmsg','Password changed. Other computers are signed out.','ok')}
+  catch(x){say('wmsg',x.message,'bad');if(/current/.test(x.message))$('wc').select()}})};
+const toLogin=()=>{clearInterval(timer);sel=null;cur=null;meNow=null;$('acctdlg').open&&$('acctdlg').close();$('app').hidden=true;$('login').hidden=false;setMode('in')};
+$('outall').onclick=async()=>{if(!await ask('Sign out everywhere?','This ends your session on every computer and browser, including this one. You can sign in again straight away.','Sign out everywhere'))return;
+ try{await api('me/logout-everywhere',{});toLogin();$('lerr').textContent='';toast('Signed out everywhere.')}catch(x){toast(x.message,'bad')}};
+let timer;async function boot(){if(resetToken===''&&await openReset())return;try{await metrics();whoAmI();$('login').hidden=true;$('app').hidden=false;refresh();clearInterval(timer);timer=setInterval(()=>document.hidden||$('app').hidden||refresh(),4000)}catch{$('login').hidden=false;setMode('in')}}boot();
+</script></body></html>

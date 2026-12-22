@@ -1,0 +1,23 @@
+# Render blueprint. One always-on instance with a disk, because the SQLite file holds unfinished TMS writes.
+services:
+  - type: web
+    name: dellivery-ndr-rescue
+    runtime: docker
+    plan: starter              # paid: free instances sleep and cannot have a disk
+    region: singapore
+    healthCheckPath: /healthz
+    disk: {name: data, mountPath: /data, sizeGB: 1}
+    envVars:
+      - {key: DB_PATH, value: /data/ndr.db}
+      - {key: ENABLE_EVAL_HOOKS, value: "1"}
+      - {key: ENABLE_POLLER, value: "1"}
+      - {key: DEMO_MODE, value: "1"}
+      - {key: SESSION_SECRET, generateValue: true}
+      - {key: TMS_API_KEY, sync: false}
+      - {key: OPS_PASSWORD, sync: false}
+      - {key: ANTHROPIC_API_KEY, sync: false}
+      # Optional: email for "Forgot password" links. Without SMTP_HOST the link goes to the service log.
+      - {key: SMTP_HOST, sync: false}
+      - {key: SMTP_USER, sync: false}
+      - {key: SMTP_PASSWORD, sync: false}
+      - {key: MAIL_FROM, sync: false}

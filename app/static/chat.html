@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dellivery chat</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%230B1B19%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2222.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22Segoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%3ED%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const set=()=>{let t='auto';try{t=localStorage.getItem('theme')||'auto'}catch{}document.documentElement.dataset.theme=['light','dark'].includes(t)?t:'auto'};set();addEventListener('storage',e=>{if(e.key==='theme')set()})})()</script>
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-var.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;src:url(/fonts/poppins-latin-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;
+ --page:#F7F7F9;--card:#FFFFFF;--canvas:#FBFBFC;--dot:#DEE0E4;--line:#E8E8EC;--line2:#DCDDE2;--ink:#0B1B19;--text:#1C2024;--dim:#60646C;--faint:#6B6F76;
+ --primary:#0B1B19;--primaryh:#22302E;--onprimary:#FFFFFF;--soft:rgba(11,27,25,.05);--blue:#0D74CE;--bluebg:#EDF6FF;--warn:#A35200;--warnbg:#FFF4E0;--ok:#18794E;--okbg:#E9F6EE;--bad:#CE2C31;--badbg:#FFF0F0;--ring:rgba(13,116,206,.22);
+ --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.04);--float:0 4px 16px -4px rgba(16,24,40,.10),0 1px 3px rgba(16,24,40,.05);
+ --wash:radial-gradient(70% 45% at 0% 0%,rgba(186,198,240,.6),transparent 70%),radial-gradient(60% 40% at 100% 5%,rgba(214,226,244,.7),transparent 70%),radial-gradient(70% 40% at 100% 100%,rgba(196,232,210,.5),transparent 70%);
+ --ease:cubic-bezier(.22,1,.36,1);--sans:Inter,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil","Segoe UI",system-ui,-apple-system,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
+ --page:#0E1011;--card:#16181A;--canvas:#121415;--dot:#2A2D31;--line:#26292C;--line2:#33373B;--ink:#EDEEF0;--text:#E2E4E7;--dim:#A0A4AB;--faint:#8F939B;
+ --primary:#EDEEF0;--primaryh:#FFFFFF;--onprimary:#0E1011;--soft:rgba(255,255,255,.06);--blue:#70B8FF;--bluebg:#0D2847;--warn:#FFCA16;--warnbg:#302008;--ok:#3DD68C;--okbg:#0F2E22;--bad:#FF9592;--badbg:#3B1219;--ring:rgba(112,184,255,.28);
+ --sh:0 1px 2px rgba(0,0,0,.4);--float:0 4px 16px -4px rgba(0,0,0,.5);
+ --wash:radial-gradient(70% 45% at 0% 0%,rgba(90,105,170,.2),transparent 70%),radial-gradient(70% 40% at 100% 100%,rgba(60,140,100,.16),transparent 70%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --page:#0E1011;--card:#16181A;--canvas:#121415;--dot:#2A2D31;--line:#26292C;--line2:#33373B;--ink:#EDEEF0;--text:#E2E4E7;--dim:#A0A4AB;--faint:#8F939B;
+ --primary:#EDEEF0;--primaryh:#FFFFFF;--onprimary:#0E1011;--soft:rgba(255,255,255,.06);--blue:#70B8FF;--bluebg:#0D2847;--warn:#FFCA16;--warnbg:#302008;--ok:#3DD68C;--okbg:#0F2E22;--bad:#FF9592;--badbg:#3B1219;--ring:rgba(112,184,255,.28);
+ --sh:0 1px 2px rgba(0,0,0,.4);--float:0 4px 16px -4px rgba(0,0,0,.5);
+ --wash:radial-gradient(70% 45% at 0% 0%,rgba(90,105,170,.2),transparent 70%),radial-gradient(70% 40% at 100% 100%,rgba(60,140,100,.16),transparent 70%)}}
+*{box-sizing:border-box}
+body{margin:0;font:15.5px/1.55 var(--sans);background:var(--wash),var(--page);background-attachment:fixed;color:var(--text);-webkit-font-smoothing:antialiased}
+main{max-width:600px;height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--canvas) radial-gradient(circle,var(--dot) 1px,transparent 1.2px) 0 0/18px 18px}
+@media(min-width:640px){main{height:calc(100dvh - 48px);margin:24px auto;border:1px solid var(--line);border-radius:22px;box-shadow:var(--float);overflow:hidden}}
+
+/* header: who you are talking to */
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}header:has(+#order.on){border-bottom-color:transparent;padding-bottom:4px}
+.mark{position:relative;display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:var(--primary);color:var(--onprimary);font:500 18px/1 Poppins,var(--sans)}
+.mark::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
+.hd{min-width:0;flex:1}
+header b{display:block;font:500 16.5px/1.3 Poppins,var(--sans);letter-spacing:-.02em;color:var(--ink)}
+header small{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the order this chat is about */
+#order{display:none;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 16px 12px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 12px -10px rgba(16,24,40,.25);position:relative;z-index:1}
+#order.on{display:grid}
+.ob{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--ink)}
+.oi{min-width:0;font-weight:600;color:var(--ink);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oa{grid-column:2/4;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op{grid-column:3;grid-row:1;text-align:right;font-weight:600;color:var(--ink);font-size:14.5px;font-variant-numeric:tabular-nums}
+.opl{display:none}
+.os{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:10px;font-size:13.5px;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.os::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.os.ok{background:var(--okbg);color:var(--ok)}.os.info{background:var(--bluebg);color:var(--blue)}
+
+/* incoming voice call */
+#ring{display:none;align-items:center;gap:12px;padding:10px 12px 10px 16px;background:var(--okbg);border-bottom:1px solid var(--line);position:relative;z-index:1;animation:rise 260ms var(--ease)}
+#ring.on{display:flex}
+#ring .ri{position:relative;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ok)}
+#ring .ri::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);animation:pulse 1.8s var(--ease) infinite}
+#ring span{flex:1;min-width:0;font-weight:600;color:var(--ink);font-size:14.5px}
+#ring a{flex:none;padding:8px 16px;border-radius:999px;background:var(--ok);color:#fff;font-weight:600;font-size:14px;text-decoration:none}#ring a:hover{filter:brightness(1.08)}
+
+/* messages */
+#log{flex:1;overflow-y:auto;padding:16px 14px 12px;display:flex;flex-direction:column}
+.day{align-self:center;margin:8px 0 12px;padding:3px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--dim);font-size:12px;font-weight:500;box-shadow:var(--sh)}
+.m{position:relative;max-width:82%;margin-top:10px;padding:9px 13px 7px;border-radius:18px;border-top-left-radius:6px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);line-height:1.5}
+.m.cont{margin-top:3px;border-top-left-radius:18px}
+.m.customer{align-self:flex-end;background:var(--primary);color:var(--onprimary);border-color:transparent;border-top-left-radius:18px;border-top-right-radius:6px}
+.m.customer.cont{border-top-right-radius:18px}
+.m.ops{background:var(--bluebg);border-color:transparent}.m.in{animation:rise 260ms var(--ease) both}
+.m small{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:3px;line-height:1.3}.m.customer small{color:inherit;opacity:.7}
+.m .who{justify-content:flex-start;color:var(--blue);font-size:12px;font-weight:600;margin:0 0 2px}
+.m a{color:var(--blue);font-weight:500;text-underline-offset:3px;overflow-wrap:anywhere}
+.m.pending{opacity:.65}
+#typing{display:none;align-self:flex-start;gap:4px;margin-top:10px;padding:13px 14px;border-radius:18px;border-top-left-radius:6px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+#typing.on{display:inline-flex}#typing i{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:dot 1.2s infinite}#typing i:nth-child(2){animation-delay:.15s}#typing i:nth-child(3){animation-delay:.3s}
+
+#note{align-self:center;margin:0 14px 8px;padding:4px 14px;border-radius:999px;font-size:13px;text-align:center;color:var(--dim);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}#note:empty{display:none}
+#note[data-kind=bad]{background:var(--badbg);color:var(--bad);border-color:transparent}#note[data-kind=info]{background:var(--warnbg);color:var(--warn);border-color:transparent}
+
+/* writing */
+.foot{padding:0 12px 10px;background:linear-gradient(transparent,var(--canvas) 30%)}
+#ro{margin:0 0 8px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px dashed var(--line2);color:var(--dim);font-size:13.5px;line-height:1.5;text-align:center}#ro b{color:var(--ink);font-weight:600}
+form{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;background:var(--card);border:1px solid var(--line2);border-radius:999px;box-shadow:var(--float);transition:border-color 150ms var(--ease),box-shadow 150ms var(--ease)}
+form:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--ring),var(--float)}
+input{flex:1;min-width:0;font:inherit;padding:8px 0;border:0;background:transparent;color:var(--text)}input::placeholder{color:var(--faint)}input:focus-visible{outline:0}
+button{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--primary);color:var(--onprimary);cursor:pointer;transition:background-color 150ms var(--ease),opacity 150ms var(--ease),transform 150ms var(--ease)}
+button:hover:not(:disabled){background:var(--primaryh)}button:active:not(:disabled){transform:scale(.94)}button:disabled{opacity:.4;cursor:not-allowed}
+#fine{margin:8px 0 0;text-align:center;font-size:11.5px;line-height:1.4;color:var(--faint)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}@keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.6);opacity:0}}@keyframes dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head><body><main>
+<header><span class="mark" aria-hidden="true">D</span><div class="hd"><b role="heading" aria-level="1">Dellivery</b><small id="brand"></small></div></header>
+<section id="order" aria-label="Your order"><span class="ob" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M8 1.75 2.25 4.6v6.8L8 14.25l5.75-2.85V4.6L8 1.75Z M2.25 4.6 8 7.45l5.75-2.85M8 7.45v6.8M5.1 3.2l5.75 2.85" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span><span class="oi" id="oi"></span><span class="oa" id="oa"></span><span class="op" id="op"></span><span class="opl" id="opl"></span><span class="os" id="os"></span></section>
+<div id="ring" role="status"><span class="ri" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5.2 2.2 3.4 2.5c-.6.1-1 .7-.9 1.3.8 5 4.7 8.9 9.7 9.7.6.1 1.2-.3 1.3-.9l.3-1.8a.9.9 0 0 0-.6-1l-2.1-.8a.9.9 0 0 0-1 .3l-.7.9a7 7 0 0 1-3-3l.9-.7a.9.9 0 0 0 .3-1l-.8-2.1a.9.9 0 0 0-1-.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span id="ringt"></span><a id="answer"></a></div>
+<div id="log" role="log" aria-live="polite"><div id="typing" aria-hidden="true"><i></i><i></i><i></i></div></div><div id="note" role="status"></div>
+<div class="foot"><form id="f"><input id="t" autocomplete="off" maxlength="2000" aria-label="Type a message" placeholder="Type a message"><button><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M8 3L3.5 7.5M8 3l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">Send</span></button></form><p id="fine"></p></div></main>
+<script>
+// ?view=desk is the desk's read-only copy (in the customer profile): it shows what the customer sees but cannot send as them.
+const desk=new URLSearchParams(location.search).get('view')==='desk';
+const $=i=>document.getElementById(i),token=location.pathname.split('/').pop(),log=$('log'),t=$('t'),note=$('note'),btn=document.querySelector('form button'),typing=$('typing');let last=0,loading=false,lastDay='',lastSender='',lang='en';
+// The few words this page shows around the messages, in the customer's language.
+const W={en:{out:'You opted out. No more messages will be sent. Send START to get them again.',conn:'Connection problem. Trying again.',many:'Too many messages. Please wait a minute.',fail:'Not sent. Please try again.',team:'Support team',sub:'Delivery support for {b}',missed:'Delivery attempt missed. Tell us a time that suits you.',booked:'Re-attempt booked: {w}',ret:'Returning to {b}',addr:'Address updated. We will deliver there.',cod:'Cash on delivery',paid:'Paid online',awb:'Tracking no.',today:'Today',yest:'Yesterday',call:'Dellivery is calling you',ans:'Answer',ph:'Type a message',fine:'Automated assistant. A person from our support team joins when needed.',slot:{morning:'morning, 9 am–12 pm',afternoon:'afternoon, 12–4 pm',evening:'evening, 4–8 pm'},loc:'en-IN'},
+ hi:{out:'आपने संदेश बंद किए हैं। अब कोई संदेश नहीं आएगा। दोबारा पाने के लिए START भेजें।',conn:'कनेक्शन में दिक्कत। फिर से कोशिश हो रही है।',many:'बहुत सारे संदेश। कृपया एक मिनट रुकें।',fail:'संदेश नहीं गया। कृपया फिर से भेजें।',team:'सपोर्ट टीम',sub:'{b} डिलीवरी सहायता',missed:'डिलीवरी नहीं हो पाई। अपना सुविधाजनक समय बताएँ।',booked:'दोबारा डिलीवरी तय: {w}',ret:'{b} को वापस भेजा जा रहा है',addr:'पता अपडेट हो गया। वहीं डिलीवरी होगी।',cod:'डिलीवरी पर भुगतान',paid:'ऑनलाइन भुगतान हो गया',awb:'ट्रैकिंग नंबर',today:'आज',yest:'कल',call:'Dellivery आपको कॉल कर रहा है',ans:'कॉल उठाएँ',ph:'संदेश लिखें',fine:'स्वचालित सहायक। ज़रूरत होने पर हमारी सपोर्ट टीम का व्यक्ति जुड़ता है।',slot:{morning:'सुबह 9–12 बजे',afternoon:'दोपहर 12–4 बजे',evening:'शाम 4–8 बजे'},loc:'hi-IN'},
+ hinglish:{out:'Aapne messages band kiye hain. Ab koi message nahi aayega. Dobara paane ke liye START bhejein.',conn:'Connection mein dikkat. Phir se koshish ho rahi hai.',many:'Bahut saare messages. Kripya ek minute rukein.',fail:'Message nahi gaya. Kripya phir se bhejein.',team:'Support team',sub:'{b} delivery support',missed:'Delivery nahi ho payi. Apna suvidha ka time batayein.',booked:'Dobara delivery tay: {w}',ret:'{b} ko wapas bheja ja raha hai',addr:'Address update ho gaya. Wahin delivery hogi.',cod:'Cash on delivery',paid:'Online payment ho gaya',awb:'Tracking no.',today:'Aaj',yest:'Kal',call:'Dellivery aapko call kar raha hai',ans:'Call uthayein',ph:'Message likhein',fine:'Automated assistant. Zaroorat ho to hamari support team ka koi vyakti judta hai.',slot:{morning:'subah 9–12 baje',afternoon:'dopahar 12–4 baje',evening:'shaam 4–8 baje'},loc:'en-IN'},
+ ta:{out:'நீங்கள் செய்திகளை நிறுத்தியுள்ளீர்கள். இனி செய்திகள் வராது. மீண்டும் பெற START அனுப்பவும்.',conn:'இணைப்பில் சிக்கல். மீண்டும் முயற்சிக்கிறது.',many:'அதிகமான செய்திகள். ஒரு நிமிடம் காத்திருக்கவும்.',fail:'அனுப்பப்படவில்லை. மீண்டும் முயற்சிக்கவும்.',team:'உதவிக் குழு',sub:'{b} டெலிவரி உதவி',missed:'டெலிவரி செய்ய முடியவில்லை. உங்களுக்கு வசதியான நேரத்தைச் சொல்லுங்கள்.',booked:'மீண்டும் டெலிவரி பதிவு: {w}',ret:'{b}-க்கு திருப்பி அனுப்பப்படுகிறது',addr:'முகவரி புதுப்பிக்கப்பட்டது. அங்கே டெலிவரி செய்யப்படும்.',cod:'டெலிவரியின் போது பணம்',paid:'ஆன்லைனில் செலுத்தப்பட்டது',awb:'கண்காணிப்பு எண்',today:'இன்று',yest:'நேற்று',call:'Dellivery உங்களை அழைக்கிறது',ans:'பதிலளி',ph:'செய்தியை எழுதவும்',fine:'தானியங்கி உதவியாளர். தேவைப்பட்டால் எங்கள் உதவிக் குழுவினர் இணைவார்கள்.',slot:{morning:'காலை 9–12 மணி',afternoon:'மதியம் 12–4 மணி',evening:'மாலை 4–8 மணி'},loc:'ta-IN'}};
+const w=()=>W[lang]||W.en,fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]??'');
+const setNote=(text,kind='')=>{note.textContent=text;if(kind)note.dataset.kind=kind;else delete note.dataset.kind};
+const ist=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+function dayLabel(at){const d=ist(at),now=new Date(),y=new Date(now-864e5);return d===ist(now)?w().today:d===ist(y)?w().yest:new Date(at).toLocaleDateString(w().loc,{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Kolkata'})}
+const TICK='<svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5.2 4.2 8.4 9.6 1.6M6.6 7.4l1 1 5.4-6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function add(m,fresh){const day=ist(m.at);if(day!==lastDay){const s=document.createElement('div');s.className='day';s.textContent=dayLabel(m.at);log.insertBefore(s,typing);lastDay=day;lastSender=''}
+ const d=document.createElement('div');d.className='m '+m.sender+(fresh?' in':'')+(m.sender===lastSender?' cont':'');d.dataset.id=m.id;lastSender=m.sender;
+ if(m.sender==='ops'){const x=document.createElement('small');x.className='who';x.textContent=w().team;d.append(x)}
+ const tx=document.createElement('span');tx.className='tx';d.append(tx);
+ for(const part of m.text.split(/(https:\/\/pay\.dellivery\.example\/[\w-]+)/)){if(part.startsWith('https://')){const a=document.createElement('a');a.href=part;a.rel='noreferrer';a.textContent=part;tx.append(a)}else tx.append(part)}
+ const s=document.createElement('small');s.textContent=new Date(m.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});if(m.sender==='customer')s.insertAdjacentHTML('beforeend',TICK);d.append(s);log.insertBefore(d,typing)}
+function order(j){const o=j.order,L=w();if(!o)return;$('order').classList.add('on');$('oi').textContent=`${o.item} · ${j.brand}`;$('oa').textContent=`${L.awb} ${o.awb}`;
+ const cod=o.cod&&!o.paid;$('op').textContent=cod?'₹'+o.cod:'';$('oa').textContent=`${L.awb} ${o.awb} · ${cod?L.cod:L.paid}`;
+ const st=$('os'),b=o.booked;let txt=L.missed,k='';
+ if(o.returning){txt=fill(L.ret,{b:j.brand});k='info'}else if(b){const day=new Date(b.date+'T12:00:00+05:30').toLocaleDateString(L.loc,{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Kolkata'});txt=fill(L.booked,{w:`${day}, ${(L.slot[b.slot]||b.slot).replace('–','–\u2060').replace(/ (pm|am|बजे|baje|மணி)$/,'\u00a0$1')}`});k='ok'}else if(o.address){txt=L.addr;k='ok'}
+ st.textContent=txt;st.className='os '+k}
+async function load(){if(loading)return;loading=true;try{const r=await fetch(`/api/chat/${token}?after=${last}`);if(!r.ok)throw 0;const j=await r.json();
+ lang=W[j.lang]?j.lang:'en';const L=w();$('brand').textContent=fill(L.sub,{b:j.brand});t.placeholder=L.ph;$('fine').textContent=L.fine;$('ringt').textContent=desk?'The customer was asked to take a voice call.':L.call;$('answer').textContent=L.ans;order(j);
+ const fresh=last>0;for(const m of j.messages){add(m,fresh);last=m.id}if(j.messages.length)typing.classList.remove('on');
+ const ring=$('ring'),was=ring.classList.contains('on');ring.classList.toggle('on',!!j.call);$('answer').hidden=desk;if(!desk)$('answer').href='/call/'+token;
+ if(j.messages.length||was!==!!j.call)log.scrollTop=log.scrollHeight;document.documentElement.lang=({hinglish:'hi-Latn','ta-latn':'ta-Latn'})[j.lang]||j.lang||'en';if(note.dataset.net){setNote('');delete note.dataset.net}
+ if(j.opted_out)setNote(L.out,'info');else if(note.dataset.kind==='info')setNote('')}catch{setNote(w().conn,'bad');note.dataset.net=1}finally{loading=false}}
+if(desk){const ro=document.createElement('p');ro.id='ro';ro.innerHTML='<b>Read-only preview</b> of the customer\'s screen. Nothing can be sent from here. To reply, close this window and click <b>Take over</b>.';$('f').replaceWith(ro);document.title='Customer chat (preview)'}
+else $('f').onsubmit=async e=>{e.preventDefault();const text=t.value.trim();if(!text||btn.disabled)return;btn.disabled=true;setNote('');
+ t.value='';const pending=document.createElement('div');pending.className='m customer pending'+(lastSender==='customer'?' cont':'');pending.textContent=text;log.insertBefore(pending,typing);typing.classList.add('on');log.scrollTop=log.scrollHeight;
+ try{const r=await fetch('/api/chat/'+token,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});if(!r.ok)throw r.status}
+ catch(x){typing.classList.remove('on');if(!t.value)t.value=text;setNote(x===429?w().many:w().fail,'bad')}
+ pending.remove();btn.disabled=false;t.focus();await load();setTimeout(()=>typing.classList.remove('on'),1500)};
+load();setInterval(load,2500);
+</script></body></html>
