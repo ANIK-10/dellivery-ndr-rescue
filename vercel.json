@@ -2,11 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
   "functions": {
-    "api/index.py": {
+    "app/main.py": {
       "maxDuration": 300,
       "includeFiles": "{app/**,config/**,evals/sample_conversations.jsonl}"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
   "crons": [{ "path": "/api/cron/tick", "schedule": "30 3 * * *" }]
 }

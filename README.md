@@ -23,7 +23,7 @@ uvicorn app.main:app --env-file .env --port 8000
 
 **Deploy, always-on server:** `render.yaml` and the `Dockerfile` set up one always-on instance with a disk. Set `TMS_API_KEY` and `OPS_PASSWORD` in the host's settings.
 
-**Deploy, Vercel:** `vercel.json` and `api/index.py` run the app as a Vercel function.
+**Deploy, Vercel:** `vercel.json` runs `app/main.py` as one Vercel function.
 1. Import the GitHub repository in Vercel. It finds `vercel.json` by itself.
 2. In the project, open **Storage**, add a **Turso** database and connect it. That sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Without it the data lives in `/tmp` and is lost whenever Vercel starts a new instance, which `/healthz` shows as `"storage": "temporary"`.
 3. Set `TMS_API_KEY`, `OPS_PASSWORD`, `SESSION_SECRET` and `CRON_SECRET` (both long random strings), plus `ENABLE_POLLER=1` and `DEMO_MODE=1` if wanted. Redeploy.

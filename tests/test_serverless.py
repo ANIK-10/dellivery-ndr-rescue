@@ -161,5 +161,5 @@ def test_the_code_runs_on_python_312():
     import ast
     from pathlib import Path
     root = Path(main.__file__).resolve().parent.parent
-    for f in [*(root / "app").glob("*.py"), root / "api" / "index.py"]:
+    for f in (root / "app").glob("*.py"):
         ast.parse(f.read_text(encoding="utf-8"), filename=str(f), feature_version=(3, 12))
