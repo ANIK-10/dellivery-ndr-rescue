@@ -65,7 +65,7 @@ At least half (1,027) only need a date and a slot. 613 have no preferred languag
 | **Customers ignore chat** | One reminder, then desk or voice call. Reply rate is the first number to watch |
 
 ## Decisions we need
-1. **Ritu:** quiet hours. Reaching everyone in 30 minutes means messaging late at night if an attempt fails late. We suggest 9 am to 9 pm. *Not built; the agent messages at any hour today.*
+1. **Ritu:** quiet hours. Reaching everyone in 30 minutes means messaging late at night if an attempt fails late. We suggest 9 am to 9 pm. *Built with that default: from 21:00 to 09:00 IST no first message, reminder or voice call goes out, and replies to customers who write to us still do. `QUIET_HOURS` changes the window; Ritu confirms it.*
 2. **Ritu:** which two or three brands go first, and what share is held back for comparison.
 3. **Karan:** a daily export of next-run results, and a higher call limit for the rollout.
 4. **Legal:** how long we keep chats and corrected addresses, and whether the AI step may be used at all. It is off until a key is added.

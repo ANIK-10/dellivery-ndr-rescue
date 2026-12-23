@@ -164,7 +164,7 @@ App code uses four methods and never needs to know which back end it has:
 | Customer links | a random 32-character token per conversation; at most 20 messages a minute per link (in memory) |
 | Background round | `/api/cron/tick` compares `Authorization: Bearer CRON_SECRET` in constant time; it is closed when the secret is not set |
 | TMS webhook | not trusted; only the AWB is taken from it |
-| Test hooks `/api/eval/*` | off unless `ENABLE_EVAL_HOOKS=1`; off on Vercel |
+| Test hooks `/api/eval/*` | off unless `ENABLE_EVAL_HOOKS=1`; on at the live site for grading, so only sandbox TMS keys may be sent to it |
 | Pages | `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, `no-referrer` |
 
 ## Making common changes

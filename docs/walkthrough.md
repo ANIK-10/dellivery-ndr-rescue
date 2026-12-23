@@ -27,9 +27,10 @@ Then: correct this shipment now, say when the cause will be known, and report ba
 - **Rules first, AI second.** Rules are free, quick, testable and keep addresses in-house. The cost is that new phrasings are missed until added; the agent then asks again instead of guessing.
 - **Always confirm.** It costs one extra message per rescue. A wrong booking costs a courier penalty and trust.
 - **Fixed templates.** Less natural than free text, but it cannot promise a refund.
-- **One process with SQLite.** Right for a pilot at 30 TMS calls a minute. A move to Postgres is needed before running two copies.
+- **SQLite locally, hosted SQLite (Turso) online.** The same schema runs on a local file and on Turso, so the live site can run as serverless functions on Vercel. The cost: the TMS call budget, the per-chat locks and the sign-in throttle are kept per instance, so under load two instances could each use the full TMS budget. Moving those into the database comes before a larger rollout.
 - **Web chat, not WhatsApp.** The conversation logic was the risk worth testing in five days.
-- **Left out on purpose:** quiet hours (Ritu's decision) and delivered % (the TMS does not expose it).
+- **Quiet hours** are on, 21:00–09:00 IST, as a default for Ritu to confirm. Late failures are first contacted at 09:00, which lowers "contacted within 30 min".
+- **Left out on purpose:** delivered % (the TMS does not expose it).
 
 ## What to measure in week 1
 Targets are for week 4. Week 1 is about whether it is safe and whether people answer.
