@@ -2,6 +2,7 @@
 
 An agent that messages customers after a failed cash-on-delivery attempt, agrees a fix in their language, and writes it to the TMS exactly once. The NDR desk sees every conversation and can take over.
 
+- [Architecture](ARCHITECTURE.md): how the code fits together, for developers joining the project
 - [Discovery note](docs/discovery.md) (two pages)
 - [Walkthrough notes](docs/walkthrough.md): demo order, the wrong-booking conversation, trade-offs, week-1 metrics
 
